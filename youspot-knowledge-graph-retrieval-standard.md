@@ -181,6 +181,17 @@ For candidate *c* and query *q*, score using a normalized weighted combination:
 - **Fact verification:** retrieve the current fact plus direct supporting and contradicting evidence.
 - **Personal plan:** query the `personal` scope and resolve version/supersession before summarizing.
 
+### 9.4 Workflow using the current YouSpot MCP
+
+Use this workflow in account research and other agents that retrieve named entities. It works with the current MCP tools. Sections 8 and 9.1–9.3 describe the proposed platform behavior.
+
+1. **Resolve the entity before searching for evidence.** If the agent has a trusted object ID, use `get_graph_object` to open it. Otherwise, call `query_graph_objects` with the expected type and `name_contains`. For example, use `{"type":"company","name_contains":"Quisitive","limit":20}`. Check the returned names for an exact normalized match and verify the website or LinkedIn profile. For known aliases, query the canonical name as well. If more than one candidate remains plausible, surface the ambiguity before using any of them.
+2. **Follow confirmed identity links.** When a LinkedIn import has a `same_as` edge to an existing contact, use that contact as the primary record and keep the import as source evidence. Treat an unmatched import as separate until a stable identifier supports a link. Keep frequently used, verified IDs in private agent configuration.
+3. **Retrieve evidence from the resolved record first.** Examine the objects connected to it and check their relationship types, relevance, and dates. If more evidence is needed, use `search_graph_objects` with a relevant object type where possible. Before answering, omit agent traces, skill-storage notes, and caches. Include personal notes only when the request calls for personal context. Cite the source for material claims and flag gaps or conflicts.
+4. **Validate with the same two queries after changes.** For each organization, check that typed lookup resolves to the expected domain, opening the record returns linked evidence, and the final agent answer cites relevant evidence.
+
+**MCP spot check (December 2026).** A company-only name query returned one exact record for Quisitive (`quisitive.com`) and one for Sujeeth Foundation (`sujeeth.org`). Both records opened by ID and returned connected objects. This verifies lookup and graph access. Agent instructions, evidence selection, final citations, and broader ranking remain untested.
+
 ## 10. Benchmark Design
 
 Create a versioned benchmark from real, permission-appropriate user questions. Each test case includes: query, intent, permitted scopes, relevance judgments, expected canonical entity or fact, supporting evidence, and any required relationship path.
