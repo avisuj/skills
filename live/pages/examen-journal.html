@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examen Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and plain, a prayer journal. IDEA: the bound journal open to this week's page. PICTURE: the latest Examen set as a page.
+   COLOUR: white, ink, one liturgical violet. TYPE: Newsreader for the page, Inter for the rail. LAYOUT: page left, the carried questions right. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--ink:light-dark(#1d1b22,#ebe8f0);--mute:light-dark(#66626e,#a29fab);--line:light-dark(#ebe8ef,#2a2830);--vio:light-dark(#5b3b8c,#b9a1e3);--paper:light-dark(#fcfbfe,#1a191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end;margin-bottom:24px}
+.head h1{font-size:clamp(32px,5vw,48px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,48px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgb(40 20 70/.35);font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.65}
+.page h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.page .when{font:13px Inter,sans-serif;color:var(--mute);margin-bottom:22px}
+.sec{margin:0 0 18px}.sec h3{font:600 13px Inter,sans-serif;color:var(--vio);margin:0 0 4px}
+.sec p{margin:0 0 8px}
+.sec.prayer{border-top:1px solid var(--line);padding-top:18px;font-style:italic}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--vio);color:var(--vio)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.rail h2{font-size:24px;margin-bottom:10px}
+.q{list-style:none;margin:0;padding:0}.q li{padding:12px 0 12px 16px;border-left:2px solid var(--line);position:relative}
+.q li::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--vio)}
+.q .d{font-size:13px;color:var(--mute)}.q .t{font-family:Newsreader,serif;font-size:17px;line-height:1.4}
+.q .a{font-size:14px;margin-top:4px}
+a{color:var(--vio)}
+.empty{padding:40px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--mute)}
+</style>
+<section class="band">
+  <div class="head"><div><h1>Friday Examen</h1><p class="mute" id="sub" style="margin:8px 0 0">Loading your Examens from YouSpot…</p></div><p class="small mute" id="rhythm" style="margin:0"></p></div>
+  <div class="grid">
+    <div><article class="page" id="page"><p class="mute">Opening your journal…</p></article><div class="nav" id="nav" aria-label="Choose a week"></div></div>
+    <aside class="rail"><h2>Questions carried</h2><ul class="q" id="carried"></ul></aside>
+  </div>
+</section>
+
+<style>
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.reads div{border-top:2px solid var(--vio);padding-top:10px}
+</style>
+<section class="band" style="padding-top:0">
+  <h2 style="font-size:28px">Readings and the word that stayed</h2>
+  <div class="reads" id="reads"></div>
+  <p class="small mute" style="margin-top:22px">Private to you: this page reads your own YouSpot notes each time it opens, and shows only what is already there.</p>
+</section>
+
+<script>/*__YS_LIB__*/</script>
+<script>{
+const $ = id => document.getElementById(id), E = YS.esc;
+const LABELS = ['Gratitude', 'What I Noticed', 'The Consolation / The Desolation', 'The Adjustment', 'Presence Over Escape', 'The Question to Carry', 'The Anchor', 'The Reading', 'The Prayer'];
+const dateOf = n => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(n.name); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(n.created); };
+const fmt = d => d.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+function parse(text) {
+  const out = {}; let cur = null;
+  for (const raw of String(text || '').split('\n')) {
+    const l = raw.trim(), lab = LABELS.find(x => l === x + ':' || l.startsWith(x + ':'));
+    if (lab) { cur = lab; out[cur] = l.slice(lab.length + 1).trim(); continue; }
+    if (cur) out[cur] = (out[cur] ? out[cur] + '\n' : '') + raw;
+  }
+  for (const k in out) out[k] = out[k].trim();
+  return out;
+}
+const paras = t => String(t || '').split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${E(x.trim())}</p>`).join('');
+const linkify = t => E(t).replace(/\((https:\/\/[^\s)]+)\)/g, (m, u) => `(<a href="${u}">source</a>)`);
+let list = [], idx = 0;
+
+function show(i) {
+  idx = i; const n = list[i], s = n.s;
+  $('page').innerHTML = `<h2>Week of ${E(fmt(n.d))}</h2><div class="when">${n.partial ? 'Shown in part' : ''}</div>` +
+    LABELS.filter(l => s[l]).map(l => `<div class="sec${l === 'The Prayer' ? ' prayer' : ''}"><h3>${E(l)}</h3>${l === 'The Reading' ? '<p>' + linkify(s[l]) + '</p>' : paras(s[l])}</div>`).join('') +
+    (Object.keys(s).length ? '' : paras(n.text));
+  for (const b of $('nav').children) b.setAttribute('aria-pressed', String(+b.dataset.i === i));
+}
+
+function draw() {
+  if (!list.length) { $('page').innerHTML = '<div class="empty">No Friday Examen notes in YouSpot yet. Your first Examen will appear here.</div>'; $('sub').textContent = 'Nothing yet.'; return; }
+  const last = list[0].d, since = Math.round((Date.now() - last) / 864e5);
+  const n90 = list.filter(n => Date.now() - n.d < 90 * 864e5).length;
+  $('sub').textContent = `${list.length} Examen${list.length > 1 ? 's' : ''} written · the latest ${since <= 0 ? 'today' : since === 1 ? 'yesterday' : since + ' days ago'}`;
+  $('rhythm').textContent = `${n90} in the last 90 days, of about 13 Fridays`;
+  $('nav').innerHTML = list.slice(0, 12).map((n, i) => `<button type="button" data-i="${i}">${E(n.d.toLocaleDateString([], { month: 'short', day: 'numeric' }))}</button>`).join('');
+  $('carried').innerHTML = list.map(n => `<li><div class="d">${E(fmt(n.d))}</div><div class="t">${E(n.s['The Question to Carry'] || '—')}</div>${n.s['The Adjustment'] ? '<div class="a mute">Adjustment: ' + E(n.s['The Adjustment']) + '</div>' : ''}</li>`).join('');
+  $('reads').innerHTML = list.filter(n => n.s['The Reading']).map(n => `<div><div class="small mute">${E(fmt(n.d))}</div><div>${linkify(n.s['The Reading'])}</div></div>`).join('') || '<p class="mute">No readings recorded yet.</p>';
+  show(Math.min(idx, list.length - 1));
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) show(+b.dataset.i); });
+
+const pill = YS.pill();
+YS.notes('Friday Examen', {
+  full: 12, onState: s => pill.state(s),
+  onData: (notes, info) => {
+    list = notes.filter(n => /^Friday Examen \d{4}-\d{2}-\d{2}$/.test(n.name)).map(n => ({ ...n, d: dateOf(n), s: parse(n.text) })).sort((a, b) => b.d - a.d);
+    draw(); pill.ok(info.at);
+  }
+});
+}</script>
+</body></html>

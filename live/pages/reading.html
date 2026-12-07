@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a reader's own shelf, calm and exact. IDEA: the five-slot bookshelf. PICTURE: five spines on a shelf board, height by pages.
+   COLOUR: white page, ink, five binding colours, one per slot. TYPE: Literata for titles, Inter for the rest. LAYOUT: shelf first, then counts, record, pile. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141517);--ink:light-dark(#1b1c20,#ecebe6);--mute:light-dark(#62636b,#a3a39d);--line:light-dark(#e6e5e0,#2c2d31);--board:light-dark(#6b4a2f,#4a3322);--card:light-dark(#f7f6f2,#1c1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:13px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.shelf{margin-top:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;min-height:300px;padding:0 6px;border-bottom:14px solid var(--board);border-radius:0 0 4px 4px}
+.spine{position:relative;border-radius:4px 4px 0 0;padding:14px 10px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -6px 0 0 rgb(0 0 0/.18),inset 3px 0 0 rgb(255 255 255/.12);transform-origin:bottom;animation:rise .6s ease-out both}
+.spine h3{font-size:clamp(15px,1.6vw,19px);color:#fff;overflow-wrap:anywhere}
+.spine .by{font-size:13px;opacity:.85;margin-top:4px}
+.spine .slot{font-size:12px;letter-spacing:.02em;opacity:.9}
+.spine .age{font-size:13px;font-weight:600}
+.spine.empty{background:repeating-linear-gradient(135deg,var(--card),var(--card) 8px,transparent 8px,transparent 16px);color:var(--mute);box-shadow:none;border:1px dashed var(--line)}
+.spine.empty h3{color:var(--mute)}
+.stale{position:absolute;top:8px;right:8px;background:#fff;color:#8c1d18;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px}
+@keyframes rise{from{transform:scaleY(.6);opacity:0}}
+@media(max-width:600px){.shelf{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-height:240px}.spine{padding:10px 6px}.spine h3{font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center}.spine .by,.spine .slot{display:none}}
+</style>
+<section class="band">
+  <div class="top">
+    <div><h1>Five books, five slots</h1><p class="mute" id="sub" style="margin:8px 0 0">Loading your library from YouSpot…</p></div>
+    <p class="small mute" id="fresh" style="margin:0"></p>
+  </div>
+  <div class="shelf" id="shelf" aria-label="Currently reading"></div>
+  <div id="slots" class="small mute" style="margin-top:10px"></div>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fig{background:var(--bg);padding:16px}.fig b{display:block;font:700 clamp(28px,4vw,38px)/1 Literata,serif}
+.fig span{font-size:13px;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0"><div class="figs" id="figs"></div><p class="small mute" id="datenote" style="margin:10px 0 0"></p></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-top:16px}
+.mo{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--mute)}
+.bar{width:100%;background:#2f5d8a;border-radius:3px 3px 0 0;min-height:2px}
+.list{list-style:none;padding:0;margin:14px 0 0}.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.list .t{font-weight:600}.list .d{color:var(--mute);font-size:14px;text-align:right;flex:none;max-width:45%}
+.rate{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3em;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.rate i{display:block;height:12px;background:#b5852a;border-radius:2px}
+</style>
+<section class="band two">
+  <div><h2 style="font-size:28px">Finished, by month</h2><p class="small mute" style="margin:6px 0 0">Books with a Goodreads date read, last 12 months.</p><div class="months" id="months"></div>
+    <ul class="list" id="recent"></ul></div>
+  <div><h2 style="font-size:28px">How you rated the Read shelf</h2><div id="rates" style="margin-top:12px"></div></div>
+</section>
+
+<style>
+.pile-h{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:min(100%,340px)}
+input:focus-visible,button:focus-visible{outline:2px solid #2f5d8a;outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap}
+a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band">
+  <div class="pile-h"><div><h2 style="font-size:28px">The to-read pile</h2><p class="small mute" style="margin:6px 0 0" id="pilecount"></p></div>
+    <input type="search" id="q" placeholder="Search title or author" aria-label="Search the to-read pile"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Author</th><th>Added</th><th class="n">Pages</th><th>Audible</th></tr></thead><tbody id="pile"></tbody></table></div>
+  <p class="small mute" id="more"></p>
+</section>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>/*__YS_LIB__*/</script>
+<script>{
+const LAYOUTS = /*__LAYOUTS__*/;
+const $ = id => document.getElementById(id), E = YS.esc;
+const SLOT_COLORS = { formation: '#5b2a6e', family: '#8c2f2a', craft: '#2f5d8a', story: '#1f6b62', stretch: '#8a6420' };
+const today = new Date(); today.setHours(0,0,0,0);
+const parseD = s => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? new Date(+m[1], +m[2]-1, +(m[3]||1)) : null; };
+const days = s => { const d = parseD(s); return d ? Math.round((today - d) / 864e5) : null; };
+const fmt = s => { const d = parseD(s); return d ? d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+let books = [], state = {};
+
+function draw() {
+  const by = sh => books.filter(b => b.shelf === sh);
+  const cur = by('currently-reading'), read = by('read'), tbr = by('to-read'), dnf = by('did-not-finish');
+  const slots = state.slots || [], stale = (state.rules && state.rules.stale_days) || 90;
+  $('sub').textContent = `${cur.length} of 5 slots filled · ${read.length} read · ${tbr.length} waiting`;
+  const order = slots.map(s => s.name);
+  const pages = cur.map(b => +b.pages || 300), maxP = Math.max(...pages, 300);
+  const cells = order.length ? order : cur.map(b => b.slot || '');
+  $('shelf').innerHTML = cells.map(name => {
+    const b = cur.find(x => x.slot === name) || (!order.length ? cur[cells.indexOf(name)] : null);
+    if (!b) return `<div class="spine empty" style="height:55%"><span class="slot">${E(name)}</span><h3>Open slot</h3><span class="age">Ready for a pick</span></div>`;
+    const h = 55 + 45 * ((+b.pages || 300) / maxP), age = days(b.date_started || b.date_added);
+    return `<div class="spine" style="height:${h.toFixed(0)}%;background:${SLOT_COLORS[name] || '#3b3f48'}">
+      ${age != null && age > stale ? '<span class="stale">' + age + ' days</span>' : ''}
+      <span class="slot">${E(name || 'no slot')}</span>
+      <div><h3>${E(b.title)}</h3><div class="by">${E(b.author)}</div></div>
+      <span class="age">${age != null ? (age === 0 ? 'Started today' : 'Day ' + age) : ''}${b.pages ? ' · ' + E(b.pages) + ' pp' : ''}</span></div>`;
+  }).join('');
+  $('slots').textContent = slots.length ? slots.map(s => `${s.name}: ${s.about.split('.')[0]}`).join(' · ') : '';
+
+  const dated = read.filter(b => parseD(b.date_read)).sort((a, b) => parseD(b.date_read) - parseD(a.date_read));
+  const yr = today.getFullYear(), thisYear = dated.filter(b => parseD(b.date_read).getFullYear() === yr);
+  const last = dated[0];
+  const figs = [[read.length, 'Read'], [tbr.length, 'Want to read'], [thisYear.length, `Finished in ${yr} (dated)`], [dnf.length, 'Did not finish']];
+  const pend = by('pending-add').length + by('check').length;
+  if (pend) figs.push([pend, 'Waiting to sync or check']);
+  $('figs').innerHTML = figs.map(([n, l]) => `<div class="fig"><b>${E(n)}</b><span>${E(l)}</span></div>`).join('');
+  $('datenote').textContent = `Only ${dated.length} of ${read.length} read books have a date read, so monthly counts cover dated books only. ` + (last ? `Last finished: ${last.title}, ${fmt(last.date_read)}.` : '');
+
+  const months = [...Array(12)].map((_, i) => { const d = new Date(yr, today.getMonth() - 11 + i, 1); return { d, n: 0 }; });
+  for (const b of dated) { const d = parseD(b.date_read); const m = months.find(x => x.d.getFullYear() === d.getFullYear() && x.d.getMonth() === d.getMonth()); if (m) m.n++; }
+  const mx = Math.max(1, ...months.map(m => m.n));
+  $('months').innerHTML = months.map(m => `<div class="mo" title="${E(m.d.toLocaleDateString([], { month: 'long', year: 'numeric' }))}: ${m.n}"><span>${m.n || ''}</span><div class="bar" style="height:${(m.n / mx * 100).toFixed(0)}%"></div><span>${E(m.d.toLocaleDateString([], { month: 'narrow' }))}</span></div>`).join('');
+  $('recent').innerHTML = dated.slice(0, 6).map(b => `<li><span><span class="t">${E(b.title)}</span> <span class="mute">${E(b.author)}</span></span><span class="d">${E(fmt(b.date_read))}${b.rating ? ' · ' + '★'.repeat(+b.rating) : ''}</span></li>`).join('') || '<li class="mute">No dated finishes yet.</li>';
+
+  const rc = [5, 4, 3, 2, 1].map(r => [r, read.filter(b => +b.rating === r).length]), unr = read.filter(b => !+b.rating).length, rmx = Math.max(1, ...rc.map(x => x[1]));
+  $('rates').innerHTML = rc.map(([r, n]) => `<div class="rate"><span aria-label="${r} stars" style="white-space:nowrap;color:#b5852a">${'★'.repeat(r)}</span><i style="width:${(n / rmx * 100).toFixed(0)}%"></i><span class="mute">${n}</span></div>`).join('') + `<p class="small mute">${unr} read books are unrated.</p>`;
+  drawPile();
+}
+
+function drawPile() {
+  const q = $('q').value.trim().toLowerCase();
+  const tbr = books.filter(b => b.shelf === 'to-read').sort((a, b) => (b.date_added || '').localeCompare(a.date_added || ''));
+  const hit = q ? tbr.filter(b => (b.title + ' ' + b.author).toLowerCase().includes(q)) : tbr;
+  $('pilecount').textContent = q ? `${hit.length} of ${tbr.length} match` : `${tbr.length} books, newest first`;
+  const show = hit.slice(0, 80);
+  $('pile').innerHTML = show.map(b => {
+    const t = /^https:\/\//.test(b.url) ? `<a href="${E(b.url)}">${E(b.title)}</a>` : E(b.title);
+    return `<tr><td>${t}</td><td>${E(b.author)}</td><td>${E(fmt(b.date_added))}</td><td class="n">${E(b.pages)}</td><td>${E(b.audible_status === 'Unfinished' ? 'started' : b.audible_status ? b.audible_status.toLowerCase() : '')}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="mute">Nothing matches.</td></tr>';
+  $('more').textContent = hit.length > show.length ? `Showing ${show.length} of ${hit.length}. Search to narrow it.` : '';
+}
+$('q').addEventListener('input', drawPile);
+
+const pill = YS.pill();
+YS.store('goodreads', {
+  want: k => k.startsWith('library/') || k === 'state',
+  onState: s => pill.state(s),
+  onData: (recs, info) => {
+    const f = YS.assemble(LAYOUTS.goodreads, recs);
+    books = f['data/library.csv'] || []; state = f['data/library_state.json'] || {};
+    if (!books.length) return pill.state({ code: 'bad_data', message: 'No library in the store yet.' });
+    draw(); pill.ok(info.at);
+    const r = state.last_incremental || state.last_full_refresh;
+    $('fresh').textContent = r ? 'Goodreads last synced ' + fmt(r) : '';
+  }
+});
+}</script>
+</body></html>

@@ -29,6 +29,22 @@ skills/<skill>/
 | capability-lattice | profile only (+ shared plays) | `Capability Lattice: <Company> YYYY-MM-DD` |
 | account-territory-assignment-skill | profile only | `Territory Assignment YYYY-MM-DD` |
 
+## Live pages
+
+Each skill has a page that reads its data from YouSpot every time it opens, using the viewer's own YouSpot connector. The pages hold no data themselves. Sources live in `live/`: `lib/youspot.js` (the loader, a JavaScript mirror of `store.py assemble`), `pages/` (the new pages), and `build.py`, which also turns the skills' own templates into live pages. `python3 live/build.py` writes `live/dist/`.
+
+| Page | Skill | Reads |
+|---|---|---|
+| [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) | financial-tracking | store |
+| [Fitness Tracker](https://claude.ai/artifact/R1zDGkzvy8iuzcPBiyeqrA) | health-tracker | store (tracker, Oura/Withings) |
+| [Labs and Supplements](https://claude.ai/artifact/CSQZwQZQYmompgbKBpxUvT) | health-tracker | store (labs, supplements) |
+| [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS) | month-in-review | store |
+| [Reading Shelf](https://claude.ai/artifact/AqLJ365mRpVj2hFwSkGhva) | goodreads | store |
+| [Examen Journal](https://claude.ai/artifact/7LcF4w31JgRYqdnMivPnou) | weekly-checkin | `Friday Examen` brain notes |
+| [Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) | account-play-researcher, capability-lattice, territory-assignment | `Account Plays`, `Capability Lattice`, `Territory Assignment` notes; `shared/quisitive-plays` |
+
+A skill no longer builds its own artifact after a run: once its store is saved, its page shows the new data the next time it opens. When a template changes, rebuild and republish its page.
+
 ## Rebuild and install
 
 ```

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labs and Supplements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical and exact, a lab report you can read. IDEA: the results printout with the out-of-range rows lifted to the top.
+   PICTURE: flagged markers as trend lines across draws. COLOUR: white, ink, report blue; red high, amber low. TYPE: IBM Plex Sans. LAYOUT: flags, panels, stack. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#15191f,#e8ecf1);--mute:light-dark(#5d6672,#9ba4b0);--line:light-dark(#e3e7ec,#262c34);--blue:light-dark(#1f5fa8,#7fb2ee);--hi:light-dark(#b3261e,#ff8a80);--lo:light-dark(#9a6200,#f4c066);--card:light-dark(#f6f8fa,#171b21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0;font-weight:700}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:13px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hd h1{font-size:clamp(30px,4.6vw,46px)}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:24px}
+.flag{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--card)}
+.flag .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.flag b{font-size:16px}.flag .v{font-size:26px;font-weight:700;white-space:nowrap}
+.flag .v.H{color:var(--hi)}.flag .v.L{color:var(--lo)}
+.flag svg{display:block;width:100%;height:56px;margin-top:8px}
+.watch{margin:22px 0 0;padding-left:18px}.watch li{margin:4px 0}
+</style>
+<section class="band hd">
+  <h1 id="title">Labs and supplements</h1>
+  <p class="mute" id="sub" style="margin:8px 0 0">Loading from YouSpot…</p>
+  <div class="flags" id="flags"></div>
+  <h2 style="font-size:22px;margin-top:30px">On the watchlist</h2>
+  <ul class="watch" id="watch"></ul>
+</section>
+
+<style>
+details.panel{border-top:1px solid var(--line)}details.panel>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:19px;min-height:44px}
+details.panel>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}th{font-size:13px;color:var(--mute);font-weight:600}
+td.H{color:var(--hi);font-weight:700}td.L{color:var(--lo);font-weight:700}td .u{color:var(--mute);font-size:12px}
+.draws{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:14px 0 6px}
+.draws div{border-left:3px solid var(--blue);padding:4px 0 4px 12px;font-size:14px}
+</style>
+<section class="band" style="padding-top:0">
+  <h2 style="font-size:28px">Every panel, every draw</h2>
+  <div class="draws" id="draws"></div>
+  <div id="panels"></div>
+  <p class="small mute" id="labnote"></p>
+</section>
+
+<style>
+.md h2,.md h3{margin:26px 0 8px}.md h2{font-size:26px}.md h3{font-size:20px}
+.md table{white-space:normal}.md td,.md th{text-align:left;white-space:normal;vertical-align:top}
+.md p{max-width:70ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band md" style="padding-top:0" id="supp"><p class="mute">Loading the supplement stack…</p></section>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>/*__YS_LIB__*/</script>
+<script>{
+const LAYOUTS = /*__LAYOUTS__*/;
+const $ = id => document.getElementById(id), E = YS.esc;
+const num = v => (v && typeof v.v === 'number') ? v.v : null;
+function spark(vals, ref) {
+  const pts = vals.map((v, i) => [i, num(v)]).filter(p => p[1] != null);
+  if (pts.length < 2) return '';
+  const xs = vals.length - 1, ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * .15 || 1;
+  const X = i => 6 + i / xs * 288, Y = v => 50 - (v - lo + pad) / (hi - lo + 2 * pad) * 44;
+  const d = pts.map((p, k) => (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    pts.map(p => { const f = vals[p[0]].flag; return `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.5" fill="${f === 'H' ? 'var(--hi)' : f === 'L' ? 'var(--lo)' : 'var(--blue)'}"/>`; }).join('') + '</svg>';
+}
+function drawLabs(L) {
+  const draws = L.draws || [], ids = draws.map(d => d.id), latest = draws[draws.length - 1];
+  const flagged = [];
+  for (const [pn, ms] of Object.entries(L.panels || {})) for (const [mn, m] of Object.entries(ms)) {
+    const cur = latest && m.values ? m.values[latest.id] : null;
+    if (cur && cur.flag) flagged.push({ pn, mn, m, cur });
+  }
+  $('title').textContent = latest ? `${flagged.length} marker${flagged.length === 1 ? '' : 's'} out of range on the latest draw` : 'No lab draws stored yet';
+  $('sub').textContent = latest ? `${latest.date} · ${latest.lab || ''}${latest.provider ? ' · ' + latest.provider : ''} · ${draws.length} draws on file` : '';
+  $('flags').innerHTML = flagged.map(f => `<div class="flag"><div class="row"><b>${E(f.mn)}</b><span class="v ${E(f.cur.flag)}">${E(f.cur.v)}</span></div>
+    <div class="small mute">${E(f.pn)} · ref ${E(f.m.ref || '—')} ${E(f.m.unit || '')}</div>${spark(ids.map(id => (f.m.values || {})[id]), f.m.ref)}</div>`).join('') || '<p class="mute">Nothing flagged on the latest draw.</p>';
+  $('watch').innerHTML = (L.trend_watchlist || []).map(w => `<li>${E(w)}</li>`).join('');
+  $('draws').innerHTML = draws.map(d => `<div><b>${E(d.date)}</b>${d.partial ? ' <span class="mute">(partial)</span>' : ''}<br><span class="mute">${E(d.lab || '')}${d.fasting ? ' · fasting' : ''}</span>${d.provider_notes ? '<details><summary class="small">Provider notes</summary><p class="small">' + E(d.provider_notes) + '</p></details>' : ''}</div>`).join('');
+  $('panels').innerHTML = Object.entries(L.panels || {}).map(([pn, ms], k) => `<details class="panel"${k === 0 ? ' open' : ''}><summary>${E(pn)}</summary><div class="scroll"><table><thead><tr><th>Marker</th><th>Ref</th>${draws.map(d => `<th>${E(d.id)}</th>`).join('')}</tr></thead><tbody>` +
+    Object.entries(ms).map(([mn, m]) => `<tr><td>${E(mn)} <span class="u">${E(m.unit || '')}</span></td><td>${E(m.ref || '')}</td>` +
+      ids.map(id => { const v = (m.values || {})[id]; return v ? `<td class="${E(v.flag || '')}">${E(v.v ?? '')}${v.flag ? ' ' + E(v.flag) : ''}</td>` : '<td class="mute">·</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div></details>').join('');
+  $('labnote').textContent = (L.notes || '') + (L.last_updated ? ` Lab data last updated ${L.last_updated}.` : '');
+}
+
+const pill = YS.pill();
+YS.store('health-tracker', {
+  want: k => k === 'labs' || k === 'supplements',
+  onState: s => pill.state(s),
+  onData: (recs, info) => {
+    const f = YS.assemble(LAYOUTS['health-tracker'], recs);
+    if (recs.labs) drawLabs(recs.labs.data); else $('sub').textContent = 'No lab data in the store yet.';
+    $('supp').innerHTML = f['data/supplement_stack.md'] ? YS.md(f['data/supplement_stack.md']) : '<p class="mute">No supplement stack in the store yet.</p>';
+    pill.ok(info.at);
+  }
+});
+}</script>
+</body></html>
