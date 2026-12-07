@@ -96,3 +96,19 @@ Defects:
 - Merge the 4 flagged company pairs, and confirm the Harris Health twin.
 - Set a retention rule for third-party `linkedin_post` captures (1,569 in a week).
 - Decide whether health, genetics and finance state should live in YouSpot at all, or only in the skills' own files with a published summary in YouSpot.
+
+## Cleanup status (2026-12-06, end of day)
+
+Deletes use `delete_selected_graph_objects`, which is soft and reversible with `restore_graph_objects`.
+
+| Item | Result |
+| --- | --- |
+| Agent traces (553) and briefings (77) | Deleted |
+| Stub contacts | 246 deleted |
+| Stub companies (no description, no URL) | 326 deleted |
+| Duplicate company pairs | 4 merged |
+| Third-party `linkedin_post` older than 30 days | About 437 of roughly 4,900 deleted; about 4,500 remain |
+| 5 duplicate files | Not done |
+| 2 chat objects and 1 prompt object | Not done. The chats hold GTM briefings with artifacts. |
+
+How to finish the LinkedIn sweep: query `linkedin_post` with `created_before_days=30` in pages of 50, skip posts whose URL contains `linkedin.com/posts/avisuj` or whose name starts with "Avi Sujeeth", and delete the rest in batches of 200. Topic-watch posts carry no distinct `source` value, so the filter is "not authored by Avi". Posts linked as evidence to a person, company or published record should be kept, but this sweep did not check for links. Doing about 4,500 posts through chat takes dozens of rounds, so a scheduled maintenance agent should run the sweep from the §7.2 retention rule.

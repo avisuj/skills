@@ -244,6 +244,6 @@ Re-run the audit after each migration step. The contract is met when:
    - 553 agent traces and 77 briefings.
    - 246 stub contacts and 326 stub companies (no description, no URL).
    - 4 duplicate company pairs merged.
-   - About 244 third-party LinkedIn posts older than 30 days. About 4,700 older captures remain, to be removed by the retention rule in §7.2. The sweep is not finished.
-   - Not yet done: 5 duplicate files and the chat and prompt log objects.
+   - About 437 third-party LinkedIn posts older than 30 days. About 4,500 older captures remain and are removed by the retention rule in §7.2. The sweep is not finished.
+   - Not yet done: 5 duplicate files, and the 2 chat objects and 1 prompt object (the chats hold GTM briefings, so check them before deleting).
 4. Third-party topic-watch LinkedIn posts are kept 30 days (§7.2).
