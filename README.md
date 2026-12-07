@@ -5,7 +5,7 @@ AI Skills that I use
 
 - [YouSpot storage contract](youspot-storage-contract.md): how skills and agents check in, store state, publish and read from the Brain.
 - [YouSpot Brain audit, 2026-12-06](youspot-brain-audit-2026-12-06.md): network, retrieval, relevancy and latency findings behind the contract.
-- [Knowledge graph retrieval standard](youspot-knowledge-graph-retrieval-standard.md): target graph model and benchmark.
+- [YouSpot graph: in-system retrieval and maintenance standard](youspot-knowledge-graph-retrieval-standard.md): current-tool routing, safe repair rules, and agent-level evaluation targets; it does not request platform changes.
 - [Automation inventory](youspot-automation-inventory.md): scheduled agents and the maintenance queue.
 
 Definitions, contracts and code for Avi's custom Claude skills. A skill can be rebuilt and reinstalled from this repo at any time. Its data never lives here: it lives in his YouSpot brain as store notes, which the skill reads and writes on every run. Because of that, a skill never needs repackaging after a run.
