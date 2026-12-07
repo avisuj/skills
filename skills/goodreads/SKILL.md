@@ -23,6 +23,12 @@ Goodreads has no API and blocks automated tools from shelf pages, so there are t
 
 When he asks to see, open, pull up or share the reading shelf, library or slots, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
 
+## Every run
+
+1. `store.py plan store_layout.json <question|refresh|audible|slots>` and read those records (STORAGE.md). Always read `profile` and `state`.
+2. A question that needs only a few rows can be answered from the `library/` records you read. Anything that runs `library.py` or `audible_sync.py`: `cp -r` this skill to `/tmp/goodreads`, `store.py assemble` into it, and run the scripts there.
+3. Changes end with `store.py split --base`, the writes, and the confirm step. The Reading Shelf page shows them on its next open.
+
 ## The cache
 
 After `store.py assemble`, `/tmp/goodreads/data/library.csv` holds one row per book (columns include book_id, title, author, shelf, rating, dates, slot, Audible fields, `brain_synced`, `brain_shelf`). Shelf is read, to-read, currently-reading, did-not-finish, `check` (needs confirming), or `pending-add` (an Audible title not yet on Goodreads, placeholder id `a:<ASIN>`). Never edit the CSV by hand; use `python3 scripts/library.py` in `/tmp/goodreads` (`status`, `compare`, `upsert`, `set-shelf`, `rekey`, `currently`, `last-read`, `finished`, `find`, `mark-refresh`, `brain-pending`, `brain-stale`, `brain-mark`; see `--help`).

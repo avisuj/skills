@@ -44,7 +44,7 @@ Layout: `store_layout.json`. Records live at `skill-store/health-tracker/<key>`.
 
 Daily Oura and Withings rows are kept (120 days of Oura, the Withings recent window): the refresh script merges into them and two tracker charts plot them, and storing them is far cheaper than re-pulling 120 days on every run. Not stored: the built artifacts and the connector's raw pulls.
 
-Invariants: never overwrite an earlier lab draw; never accept a body-fat record without checking `glitch_note`; weeks stay keyed to their Sunday.
+Invariants: the Fitness Tracker page draws `tracker-meta` and `tracker-weeks`, so they must agree with `fitness` and the connector data before every save (`scripts/check_tracker.py` exits 1 until they do); never overwrite an earlier lab draw; never accept a body-fat record without checking `glitch_note`; weeks stay keyed to their Sunday.
 
 ## Brain contract
 
