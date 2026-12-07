@@ -1,6 +1,6 @@
 ---
 name: "goodreads"
-description: Manage the user's Goodreads library from a copy kept in his YouSpot store — incremental refreshes, Audible-to-Goodreads sync, Want to Read additions, keeping exactly five books in Currently Reading, and syncing Read/Currently Reading books into his YouSpot brain as book notes. The stored Read shelf is also the source for "books he has read" in any conversation. Use whenever he mentions Goodreads, Audible, his books, reading list, to-read pile, what he is reading or last read, how many books he has finished, adding a book, what to read next, or his five currently-reading slots. Shelf changes happen only after he confirms the exact batch.
+description: Manage the user's Goodreads library from a copy kept in his YouSpot store — incremental refreshes, Audible-to-Goodreads sync, Want to Read additions, keeping exactly five books in Currently Reading, and syncing Read/Currently Reading books into his YouSpot brain as book notes. The stored Read shelf is also the source for "books he has read" in any conversation. Use whenever he mentions Goodreads, Audible, his books, reading list, to-read pile, what he is reading or last read, how many books he has finished, adding a book, what to read next, or his five currently-reading slots, or asks to see his Reading Shelf page. Shelf changes happen only after he confirms the exact batch.
 ---
 
 # Goodreads
@@ -14,6 +14,14 @@ Goodreads has no API and blocks automated tools from shelf pages, so there are t
 - **Browser:** his signed-in Chrome through the connected Chrome tools, for shelf contents with dates and for confirmed writes. The mechanics are in `references/browser-procedures.md` (put the profile's user id where it says `<user_id>`); read it before any browser step.
 
 `bash` cannot reach goodreads.com. Don't try the RSS feed, Year in Books, or any way around the robots block. If a page shows a sign-in screen, stop and ask him to sign in; never type credentials, use social sign-in buttons, or solve a CAPTCHA.
+
+## Live page
+
+| Page | Shows |
+|---|---|
+| [Reading Shelf](https://claude.ai/artifact/AqLJ365mRpVj2hFwSkGhva) | The five slots as spines, shelf counts, finishes by month, ratings, searchable to-read pile |
+
+When he asks to see, open, pull up or share the reading shelf, library or slots, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
 
 ## The cache
 

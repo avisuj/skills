@@ -1,6 +1,6 @@
 ---
 name: "month-in-review"
-description: Run the user's Month in Review, a 30-day retrospective checked against his Integrated Development Plan (kept in his YouSpot store), with a required Goals Audit of hard questions. Archives each review and rolls the archive up into a Year or Decade in Review. Pulls automatically from his blog, YouSpot, Goodreads and Audible, and publishes a summary note to his YouSpot brain when a review is final. Use for "month in review", "monthly review", "how was my month", "monthly recap", "year in review", "decade in review", "show my past reviews", or any 30-day, annual or multi-year look back. Not for the weekly Friday Examen, which is the weekly-checkin skill.
+description: Run the user's Month in Review, a 30-day retrospective checked against his Integrated Development Plan (kept in his YouSpot store), with a required Goals Audit of hard questions. Archives each review and rolls the archive up into a Year or Decade in Review. Pulls automatically from his blog, YouSpot, Goodreads and Audible, and publishes a summary note to his YouSpot brain when a review is final. Use for "month in review", "monthly review", "how was my month", "monthly recap", "year in review", "decade in review", "show my past reviews", "open Month in Review", or any 30-day, annual or multi-year look back. Not for the weekly Friday Examen, which is the weekly-checkin skill.
 ---
 
 # Month in Review
@@ -10,6 +10,14 @@ Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the
 Insight first, not an activity log: patterns, energy, drift and presence matter more than completion rates. Every review includes a Goals Audit with hard questions, asked and answered during the review. Nothing carries into next month.
 
 **Modes.** Inside a Claude Project → Mode A (Project Summary Card). General chat → Mode B (full review, archived). "Year in review" → Mode C. "Decade in review" → Mode D. Detect the mode before writing anything, and read the store first in every mode except A.
+
+## Live page
+
+| Page | Shows |
+|---|---|
+| [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS) | Timeline, Month, Threads, Goals, Plan, Year, Decade, Obituary |
+
+When he asks to see, open, pull up or share the month-in-review dashboard, the archive, the goals or the plan, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
 
 ## Where things live
 
@@ -100,10 +108,10 @@ Archive procedure:
 2. Write the month record per `references/schema.md`. Replace an existing record only with one at least as complete. Update `last_updated`. Never write `question_to_carry` or `carry_resolution` (retired); if an old record has an open question, ask it now and record the answer there.
 3. Write the month's `idp.chapters` entry (title, 2–4 sentences) and update `idp.standing`. Move only amendments he approved.
 4. Write `goals_audit`, update the register (new, reclassified or dropped goals with the reason), and set `last_audited`. The build enforces 4–7 questions across all four categories.
-5. Build: read the remaining `month/` and `year-reviews` records (operation `artifact`), assemble, then `python3 scripts/build_artifact.py /tmp/month-in-review <outputs>/month_in_review.html`; fix any errors.
+5. Validate: `python3 scripts/build_artifact.py /tmp/month-in-review /tmp/month_in_review.html` checks the archive before it is saved; fix any errors. Only this month, the goals, the IDP and the archive record need to be in the work dir; read the remaining `month/` records (operation `artifact`) only if he asks for a file copy.
 6. `store.py split --base`, write the changed records (this month, goals, `idp-narrative`, `archive`), and confirm them.
 7. Publish the B4 note.
-8. Present the artifact.
+8. Point him to [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS) in one line; it shows the new month on its next open.
 
 **B4 YouSpot summary note** (Mode B monthly reviews only, at the same moment as archiving, and even if he declines archiving, unless he says not to publish).
 - Name: `Month in Review: <Month YYYY>`. Check first with `query_graph_objects(type="note", name_contains="Month in Review", limit=50)`; `create_graph_object` silently returns an existing match, so never trust it without checking.

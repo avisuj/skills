@@ -7,6 +7,7 @@
 | Trigger | A list of accounts to assign to regions, enrich with HQ, or break down by region |
 | Inputs | Pasted text, CSV or Excel |
 | Produces | A chat summary, the account table, the Excel workbook |
+| Live page | [Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream | His graph's company objects (HQ location); the prior `Territory Assignment` note |
 | Downstream | account-play-researcher reads the region from the note. Keep one `Account — Region` line per account so it can be found by name |
 | Never | Write regions onto company records without being asked; put input fields such as TPID in the note |

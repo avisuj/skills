@@ -9,6 +9,10 @@ Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the
 
 An HQ outside the US → **International**. An unresolvable HQ → **Unknown**.
 
+## Live page
+
+[Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) shows every company the three account skills have touched (region, latest play scoring, top play, lattice) and the FY27 playbook. When he asks to see, open, pull up or share the account board or the latest territory split, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. After publishing this run's brain notes, add one line: "It's on your Account Board."
+
 ## Steps
 
 1. **Read the brain.** Load the newest `Territory Assignment` note and reuse the HQ and region of any account already assigned, unless he asks to re-check. For the rest, look for the account's company object in his graph and use a stored HQ location.

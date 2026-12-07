@@ -1,6 +1,6 @@
 ---
 name: "health-tracker"
-description: Manage the user's three health artifacts — lab tracker, fitness tracker and supplement stack — from data kept in his YouSpot store, and answer questions from that data. Use whenever he mentions labs, blood work, a lab PDF, supplements or his AM/PM stack, adding/removing/moving a supplement, Oura or Withings data (pulled live from the athletedata connector), logging workouts or a week of activity, body composition, fitness goals, training plans, or progress ("what was my HDL last draw", "what's in my evening stack", "am I on track for my mile goal") — even with no file attached.
+description: Manage the user's three health artifacts — lab tracker, fitness tracker and supplement stack — from data kept in his YouSpot store, and answer questions from that data. Use whenever he mentions labs, blood work, a lab PDF, supplements or his AM/PM stack, adding/removing/moving a supplement, Oura or Withings data (pulled live from the athletedata connector), logging workouts or a week of activity, body composition, fitness goals, training plans, or progress ("what was my HDL last draw", "what's in my evening stack", "am I on track for my mile goal") — or asks to open the Fitness Tracker or Labs and Supplements page, even with no file attached.
 ---
 
 # Health Tracker
@@ -16,14 +16,23 @@ Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the
 | `supplements` | `data/supplement_stack.md`: AM/PM stacks, problem-to-stack map, PCP agenda, change log | `supplement_stack.md` |
 | `profile` | `data/profile.md`: the goals, devices, conventions, PCP and tone | — |
 
+## Live page
+
+| Page | Shows |
+|---|---|
+| [Fitness Tracker](https://claude.ai/artifact/R1zDGkzvy8iuzcPBiyeqrA) | Goal board, A/B routine, monthly trend, weekly log, recovery, activity, body & vitals, narrative |
+| [Labs and Supplements](https://claude.ai/artifact/CSQZwQZQYmompgbKBpxUvT) | Out-of-range markers with trends, watchlist, every panel and draw, AM/PM stacks |
+
+When he asks to see, open, pull up or share the fitness tracker, lab tracker or supplement stack, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
+
 The data is the source of truth; artifacts are views rebuilt from it per `references/artifact-specs.md` (read it before regenerating). Build the fitness tracker with `python3 scripts/build_tracker.py <work_dir> <out.jsx> --bump`. Past chats are a fallback only.
 
 ## Every run
 
 1. `store.py plan store_layout.json <question|labs|supplements|weekly-log|refresh>` and read those records. Always read `profile`.
 2. Questions: answer from the records with numbers and connect domains when relevant (for example, a supplement against a lab trend). Nothing is written.
-3. Changes: assemble into `/tmp/health-tracker`, edit or run the scripts there, update `last_updated`, regenerate the affected artifact(s) into the outputs folder, `store.py split --base`, write the changed records, confirm.
-4. Present the artifact(s). On a fitness dashboard refresh, publish the brain note (CONTRACT.md).
+3. Changes: assemble into `/tmp/health-tracker`, edit or run the scripts there, update `last_updated`, `store.py split --base`, write the changed records, confirm. The live pages show the result; regenerate an artifact file only if he asks for one.
+4. Point him to the page that changed in one line: [Fitness Tracker](https://claude.ai/artifact/R1zDGkzvy8iuzcPBiyeqrA) for fitness, [Labs and Supplements](https://claude.ai/artifact/CSQZwQZQYmompgbKBpxUvT) for labs and supplements. On a fitness dashboard refresh, publish the brain note (CONTRACT.md).
 
 **Refresh meaning, not just tables.** When new data shifts the picture (a plateau breaks, sleep recovers, a milestone lands, a projection moves), re-synthesize the fitness `living_plan`, its leverage points and the goal statuses, and date-stamp the plan. Fold in and acknowledge anything he wrote in the Narrative addendum. Lab Trends commentary is rebuilt from the full history on every draw; reflect fitness-relevant lab threads (lipids, hematocrit, vitamin D) in the plan. Keep supplement cross-references in sync, and keep the `tracker-meta` goal board in step with `fitness` goals. Skip rewrites for trivial edits.
 
@@ -50,7 +59,7 @@ Changes arrive conversationally ("adding X", "drop Y", "move Z to PM"). Update t
 2. Pull, saving each raw result as JSON into a scratch dir (chunks as `sleep_1.json`, `sleep_2.json`): `oura_get_daily_sleep` → `sleep*.json`, `oura_get_daily_readiness` → `readiness*.json`, `oura_get_daily_activity` → `activity*.json`, `oura_get_daily_stress` → `stress*.json`, `oura_get_daily_spo2` → `spo2*.json`, `oura_get_cardiovascular_age` → `cvage*.json`, `withings_get_measurements` (startdate = window start) → `withings*.json`. Run `get_data_coverage` if a stretch looks empty, so a dead ring isn't read as rest.
 3. Run `python3 scripts/refresh_from_connector.py <scratch_dir> /tmp/health-tracker --apply-fitness` (no `--embed`: the build embeds). It merges by date without duplicating (the newer pull wins), converts Withings kg to lb, rebuilds `data/oura_withings.json`, and upserts `monthly_trend` rows and weekly context (sleep, readiness, activity, morning BF%) in `fitness.json`. Read its NOTE lines and relay them: a stored month it refused to overwrite, windows carried forward, or a possible new best-BF record (never accept a record until it is checked against `glitch_note`; the script never overwrites records itself).
 4. Connector gaps, carried forward unchanged and stated as such: the stress-by-hour-of-day profile (no connector tool) and resilience counts (`oura_get_daily_resilience` returns 401). Withings VO2 max, BP and vascular age also come through `withings_get_measurements` (and `get_blood_pressure`); extend the script before surfacing them.
-5. Sanity-check the result against what the connector says (`get_athlete_context` baselines, the latest weight in the Withings result) and note differences. Update `tracker-meta` (goal board, monthly rows, header line) and `tracker-weeks`, regenerate the living plan per the refresh rules, then build the tracker.
+5. Sanity-check the result against what the connector says (`get_athlete_context` baselines, the latest weight in the Withings result) and note differences. Update `tracker-meta` (goal board, monthly rows, header line) and `tracker-weeks`, regenerate the living plan per the refresh rules, then save the store; the Fitness Tracker page shows it on its next open.
 
 Fallback only: if the connector is down for a long stretch and he sends Oura CSV or Withings `weight.csv` exports, run `python3 scripts/build_oura_withings.py <uploads_dir> /tmp/health-tracker` (full rebuild from exports).
 

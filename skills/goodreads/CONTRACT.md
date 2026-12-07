@@ -7,6 +7,7 @@
 | Trigger | Goodreads, Audible, books, reading slots, what to read next, "have I read X" |
 | Inputs | Goodreads profile and shelves (browser), Audible library (browser) |
 | Produces | Cache updates, confirmed shelf changes, slot recommendations, reading snapshots |
+| Live page | [Reading Shelf](https://claude.ai/artifact/AqLJ365mRpVj2hFwSkGhva): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream | month-in-review store (`idp-doc`, `idp-narrative`, read-only) for the reading plan |
 | Downstream | month-in-review assembles this skill's `library/` records (with `references/layouts/goodreads.json`) and runs its own digest. The CSV columns and the `library.py` commands are a public interface: never rename or drop them |
 | Never | Add DNF or Want to Read books as new brain notes; delete a note; write anything to Audible |

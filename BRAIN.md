@@ -25,6 +25,22 @@ Load YouSpot with ToolSearch "YouSpot graph object" if its tools are deferred.
 | `skill-store/<skill>/…` | store notes: data, owned by `<skill>` (STORAGE.md) |
 | `skill-store/shared/…` | shared store notes; the repo README names each one's maintainer |
 
+## Live pages
+
+Each page reads the store and brain notes when it opens, with the viewer's own YouSpot connector; none holds data. When he asks for any of them, or for "my dashboards" or "my pages", give the link. Any skill may hand out any page.
+
+| Page | Skill |
+|---|---|
+| [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) | financial-tracking |
+| [Fitness Tracker](https://claude.ai/artifact/R1zDGkzvy8iuzcPBiyeqrA) | health-tracker |
+| [Labs and Supplements](https://claude.ai/artifact/CSQZwQZQYmompgbKBpxUvT) | health-tracker |
+| [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS) | month-in-review |
+| [Reading Shelf](https://claude.ai/artifact/AqLJ365mRpVj2hFwSkGhva) | goodreads |
+| [Examen Journal](https://claude.ai/artifact/7LcF4w31JgRYqdnMivPnou) | weekly-checkin |
+| [Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) | account-play-researcher, capability-lattice, account-territory-assignment-skill |
+
+If a page shows an error pill, its text names the fix (reconnect YouSpot, allow the page). If he says a page shows old data, check that the run's store writes were confirmed (STORAGE.md step 7), then tell him to press Refresh.
+
 ## How the skills feed each other
 
 ```

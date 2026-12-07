@@ -1,6 +1,6 @@
 ---
 name: "weekly-checkin"
-description: Run the user's Friday Examen as a live, Socratic conversation — this IS the Examen, not prep for one. Gathers the week's context silently (recent chats, last week's Examen in YouSpot, his development plan from the month-in-review store), then moves through gratitude, consolation and desolation, three core questions, a reading and a prayer, and a written Examen that is published to his YouSpot brain. Use for "weekly check-in", "Friday Examen", "let's do the Examen", "check in with me", "how did my week go", "weekly reflection", or any review of the past week. Not for monthly reviews (month-in-review).
+description: Run the user's Friday Examen as a live, Socratic conversation — this IS the Examen, not prep for one. Gathers the week's context silently (recent chats, last week's Examen in YouSpot, his development plan from the month-in-review store), then moves through gratitude, consolation and desolation, three core questions, a reading and a prayer, and a written Examen that is published to his YouSpot brain. Use for "weekly check-in", "Friday Examen", "let's do the Examen", "check in with me", "how did my week go", "weekly reflection", or any review of the past week; also when he asks to see past Examens or the Examen Journal. Not for monthly reviews (month-in-review).
 ---
 
 # Friday Examen
@@ -10,6 +10,10 @@ Read `CONTRACT.md` and `references/BRAIN.md` before the first step. This skill k
 The conversation is the Examen: Gratitude → Review → Pattern → Adjustment → Presence over escape → Reading and prayer → Written Examen → Publish. Every Examen ends in prayer.
 
 Voice: direct, warm, theologically fluent; never affirms for comfort alone. Lenses when they fit: Brené Brown, Sahil Bloom, Simon Sinek, Scott Galloway, Dan Pink, Amy Edmondson, Angela Duckworth.
+
+## Live page
+
+[Examen Journal](https://claude.ai/artifact/7LcF4w31JgRYqdnMivPnou) shows every Friday Examen as a page, with the questions carried and the readings. Give the link only when he asks to see past Examens, the questions he has carried, or where the Examens are; one line, no summary. Never add it to the end of an Examen: the page is the last thing he sees.
 
 ## Step 0 — Silent context (before any output)
 

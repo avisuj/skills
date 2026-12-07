@@ -11,6 +11,10 @@ Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the
 
 Run all steps in one session. If a connector (ZoomInfo, YouSpot, Microsoft Release Communication Server) is missing, say so in one line, skip what depends on it, and continue.
 
+## Live page
+
+[Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) shows every company the three account skills have touched (region, latest play scoring, top play, lattice) and the FY27 playbook. When he asks to see, open, pull up or share the account board or past lattices, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. After publishing this run's brain notes, add one line: "It's on your Account Board."
+
 ## Step 0 — What the brain already knows
 
 - **Account Plays note under 90 days old:** seed Pass 1 with its vertical, revenue, CRM/ERP, problem statement, top plays and sources, and say so. Live research in Pass 2 still verifies every fact you rely on.

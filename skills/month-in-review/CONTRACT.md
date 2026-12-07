@@ -7,6 +7,7 @@
 | Trigger | Month, year or decade review; a Project Summary Card inside a Project |
 | Inputs | The store, pasted Project Summary Cards, chats, blog, YouSpot integrations |
 | Produces | The review, the archived record, `month_in_review.html` |
+| Live page | [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream (read-only) | weekly-checkin (`Friday Examen` notes); health-tracker (`Fitness Dashboard` notes, store `fitness`); financial-tracking (`Wealth Ledger Update` notes, store `goals`); goodreads (store `library/`, `Book:` notes) |
 | Downstream | weekly-checkin and goodreads read `idp-doc` and `idp-narrative`. Those two keys are a public interface: never rename them |
 | Never | Change Goodreads or Audible; write a brain key or store record it doesn't own; copy Examen or IDP text into a record or note |

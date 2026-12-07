@@ -1,11 +1,15 @@
 ---
 name: "account-play-researcher"
-description: Research a list of two or more companies, classify each by vertical, and score Quisitive's FY27 plays for each into a Markdown heat map plus a downloadable Excel file. Use whenever the user gives several company names (or homepages) and asks to research, score, classify, prioritize, build a heat map, or identify plays ("research these accounts", "score these companies", "which plays fit these"). For a deep dive on one company, use capability-lattice instead.
+description: Research a list of two or more companies, classify each by vertical, and score Quisitive's FY27 plays for each into a Markdown heat map plus a downloadable Excel file. Use whenever the user gives several company names (or homepages) and asks to research, score, classify, prioritize, build a heat map, or identify plays ("research these accounts", "score these companies", "which plays fit these"), or asks for the Account Board. For a deep dive on one company, use capability-lattice instead.
 ---
 
 # Account Play Researcher
 
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The plays themselves (what each is, buyer, signals, pricing) live in the shared store record `skill-store/shared/quisitive-plays` (scoring view). Read it at the start of every run; it is the only copy, shared with capability-lattice. If it can't be read, say so and stop, because scoring without the playbook would be invented.
+
+## Live page
+
+[Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) shows every company the three account skills have touched (region, latest play scoring, top play, lattice) and the FY27 playbook. When he asks to see, open, pull up or share the account board or past scorings, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. After publishing this run's brain notes, add one line: "It's on your Account Board."
 
 ## 0. What the brain already holds
 

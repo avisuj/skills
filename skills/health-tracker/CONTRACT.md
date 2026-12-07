@@ -7,6 +7,7 @@
 | Trigger | Labs, supplements, Oura/Withings refreshes, workout logs, body composition, goals and plans, progress questions |
 | Inputs | Lab PDFs, the athletedata connector, conversation |
 | Produces | `lab_tracker.html`, `fitness_tracker.jsx` (built from `fitness_tracker.template.jsx`), `supplement_stack.md` |
+| Live page | [Fitness Tracker](https://claude.ai/artifact/R1zDGkzvy8iuzcPBiyeqrA), [Labs and Supplements](https://claude.ai/artifact/CSQZwQZQYmompgbKBpxUvT): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream | athletedata connector |
 | Downstream | month-in-review reads `Fitness Dashboard` brain notes (and may read the `fitness` record's goals, read-only). weekly-checkin reads the newest note as background |
 | Never | Lab values, supplement names or medication names in any brain note |

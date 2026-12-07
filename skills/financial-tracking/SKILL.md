@@ -1,11 +1,19 @@
 ---
 name: "financial-tracking"
-description: Manage the user's Wealth Ledger — the household balance-sheet dashboard, its data (kept in the user's YouSpot store), and the Word comprehensive financial plan generated from it. Use whenever he uploads a brokerage, insurance, bank, card or aggregator CSV or statement; says "update my financials", "refresh the dashboard", "generate the financial plan"; mentions the Wealth Ledger; or asks about net worth, asset allocation, the rollover IRA, budget, spending, debt payoff, or progress toward his financial goals — even with no file attached.
+description: Manage the user's Wealth Ledger — the household balance-sheet dashboard, its data (kept in the user's YouSpot store), and the Word comprehensive financial plan generated from it. Use whenever he uploads a brokerage, insurance, bank, card or aggregator CSV or statement; says "update my financials", "refresh the dashboard", "generate the financial plan"; mentions or asks to open the Wealth Ledger; or asks about net worth, asset allocation, the rollover IRA, budget, spending, debt payoff, or progress toward his financial goals — even with no file attached.
 ---
 
 # Wealth Ledger
 
 Read `CONTRACT.md` (what this skill reads and writes), `references/STORAGE.md` (how the store works) and `references/BRAIN.md` (brain notes) before the first step. The skill package never changes after a run: data lives in the user's YouSpot store, and every run reads it, works on it, and writes back only what changed.
+
+## Live page
+
+| Page | Shows |
+|---|---|
+| [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) | Overview, Allocation, Budget & Spending, Goal Tracker |
+
+When he asks to see, open, pull up or share the dashboard or Wealth Ledger, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
 
 ## Where things live
 
@@ -20,14 +28,14 @@ Read `CONTRACT.md` (what this skill reads and writes), `references/STORAGE.md` (
 | `sources`, `forecast`, `meta` | Source log; the latest forecast rebuild; everything else in `meta` (`last_updated`, `current_year`, `rollover_outlook`, …) |
 | `plan-script` | His personalized `scripts/generate_financial_plan.js` (the Word plan template, with his constants) |
 
-`dashboard_template.html` is a four-tab Chart.js dashboard (Overview, Allocation, Budget & Spending, Goal Tracker). `scripts/build_dashboard.py <work_dir> <out.html>` splices the data in and smoke-tests the JSON. Never hand-edit the data blob.
+`dashboard_template.html` is a four-tab Chart.js dashboard (Overview, Allocation, Budget & Spending, Goal Tracker). `scripts/build_dashboard.py <work_dir> <out.html>` splices the data in and smoke-tests the JSON, for a file copy on request; the live page uses the same template. Never hand-edit the data blob.
 
 ## Every run
 
 1. `store.py plan store_layout.json <question|update|plan>`, then read those records (STORAGE.md). Always read `profile` and `notes`.
 2. Questions: answer from the records with numbers. Nothing is written.
 3. Anything that changes data, however small (one balance, one goal status, a new outlook classification): assemble into `/tmp/financial-tracking`, change `data/financial_data.json` there, update `meta.last_updated` and `meta.sources`, then `store.py split` with `--base` and write the changed records.
-4. Rebuild the dashboard into the outputs folder and present it.
+4. Point him to the [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) in one line (it now shows the update). Build a dashboard file only if he asks for one.
 5. Publish the `Wealth Ledger Update: YYYY-MM-DD` brain note (CONTRACT.md).
 
 ## Every run: rollover target from the economic outlook

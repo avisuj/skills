@@ -7,6 +7,7 @@
 | Trigger | Two or more companies to research, score, classify or prioritize |
 | Inputs | Company names or homepages |
 | Produces | Classification summary, Pass 1 and Pass 2 heat maps, Excel |
+| Live page | [Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream | `skill-store/shared/quisitive-plays` (required); territory-assignment (`Territory Assignment` notes, for region) |
 | Downstream | capability-lattice seeds its Pass 1 from `Account Plays` notes. After the heat map, offer a lattice for the strongest 💎 account |
 | Never | Internal-note content in a customer-facing file; emails or phone numbers in a note; scoring without the plays record |

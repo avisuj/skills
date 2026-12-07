@@ -7,6 +7,7 @@
 | Trigger | Uploads, spoken balance or goal updates, "update my financials", plan requests, questions about net worth, allocation, budget or goals |
 | Inputs | Brokerage, insurance, bank, card and aggregator files; appraisal and closing PDFs; spoken updates |
 | Produces | The dashboard (built each run), the Word plan on request |
+| Live page | [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
 | Upstream | None |
 | Downstream | month-in-review reads the newest `Wealth Ledger Update` note for net worth and goal status, and may read the `goals` store record (read-only) |
 | Never | Account or card numbers in any note; trade recommendations; writing when nothing changed |
