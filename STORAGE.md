@@ -19,11 +19,12 @@ Every skill that keeps data ships `store_layout.json` (which file maps to which 
 ## Every run
 
 1. **Plan.** `python3 scripts/store.py plan store_layout.json <operation>` lists the record prefixes the operation reads and may write. Read the `profile` record on every run.
-2. **Read.** For each prefix: `query_graph_objects(type="note", name_contains="skill-store/<skill>/<prefix>", limit=50)`, paging with `offset`. Use exact prefixes, so a query for `idp-doc` doesn't drag in other records.
-   - **Keep each query small.** YouSpot cuts every description in a response to 1,500 characters when the response is very large (around 30 large notes at once). A cut description is not valid JSON. Query one key at a time (a key and its `~2`, `~3` parts), or a prefix that covers at most about 15 notes. Re-fetch anything cut with `get_graph_object(object_id)`, which always returns the full text. `store.py ingest` lists cut records under `truncated_refetch`, and `assemble` refuses a bundle with a broken envelope.
-   - If the tool result was saved to a file, run `store.py ingest <bundle_dir> <file>` and skip retyping.
-   - Otherwise write each note to `<bundle_dir>/<any-name>.json`: first line `# <object_id>`, then the description exactly as returned.
-   - A question that needs only a few numbers can be answered straight from the envelopes you read; skip steps 3 to 6.
+2. **Read** in two steps.
+   - **List:** `query_graph_objects(type="note", name_contains="skill-store/<skill>/<prefix>", limit=50)`, paging with `offset`. Use exact prefixes, so a query for `idp-doc` doesn't drag in other records. When a response is large, YouSpot cuts each description to about 1,500 characters and marks it `"description_truncated": true`. The cut keeps the name, object_id and `rev`, so the list is enough to plan and to check revs.
+   - **Fetch:** for every record whose content the operation needs and whose description was cut, call `get_graph_object(object_id)`; it always returns the full text. A query for a single key (with its `~2`, `~3` parts) usually returns it whole.
+   - If a tool result was saved to a file, `store.py ingest <bundle_dir> <file>` turns it into bundle files and lists anything still cut under `truncated_refetch`. Otherwise write each full description to `<bundle_dir>/<any-name>.json`: first line `# <object_id>`, then the description exactly as returned. `assemble` refuses a broken envelope.
+   - A question that needs only a few values can be answered straight from the envelopes; skip steps 3 to 6.
+   - Read only what the operation lists. Every record read passes through the conversation, so a whole-store read (all of goodreads' library, every month of the archive) is slow; do it only when the operation needs it.
 3. **Assemble.** `cp -r <skill dir> /tmp/<skill>`, then `store.py assemble store_layout.json <bundle_dir> /tmp/<skill>`. This rebuilds the data files the skill's scripts expect. Files whose records you didn't read are simply absent.
 4. **Work** in `/tmp/<skill>`: run the skill's scripts, or edit the data files directly.
 5. **Split.** `store.py split store_layout.json /tmp/<skill> /tmp/<skill>-out --base <bundle_dir>`. It prints one line per note to write (`update` with its object_id, `create`, or `tombstone`) and saves each new description to a file. Unchanged records are left alone.
