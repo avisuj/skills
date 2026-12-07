@@ -126,10 +126,8 @@ One manifest per skill, at `skill-store/<skill>/_manifest`, at most 1,400 charac
 
 ### 5.4 Storage medium
 
-- **Preferred: file.** `save_text_file` with filename `ss2--<skill>--<key>--r<rev>.json`, read back with `read_file` by object ID. One call returns up to about 200 KB, so a skill's check-in is one manifest read plus one read per key.
-  - *Verify before adopting:* confirm that saved files can be read by ID and are not indexed for semantic search, using one test file. Until that is confirmed, use notes.
-- **Fallback: note parts,** as in §5.3. Each part is one `get_graph_object` by ID.
-- Either way, the manifest is a note, so the one-call check-in in §3.1 works.
+- **Notes only.** A test showed that file storage does not work for this purpose, so skill state is never saved as a file. Parts are notes as in §5.3, each read with one `get_graph_object` by ID, and the manifest is a note so the one-call check-in in §3.1 works.
+- Personal and sensitive state (health, finance, family) stays in YouSpot. It is `enc:"gz+b64"` encoded, marked `private`, and excluded from retrieval by §6.3. It is not published elsewhere.
 
 ### 5.5 Size budget per skill
 
@@ -196,6 +194,7 @@ The filter exists because the platform does not yet do it (retrieval standard §
 - **Run markers:** one `ops/<agent>/marker` per agent, at most 1,500 characters. It holds the latest state, overwritten each run, not a history.
 - **Run narrative:** belongs on the agent's run page (`agent_trace`), never in a `note` or `fact`.
 - **Descriptions:** every O record starts with `scope: operational`.
+- **Retention, third-party LinkedIn posts:** `linkedin_post` captures not authored by Avi (topic-watch captures) are kept 30 days from `created_at`, then deleted. Exceptions: a post connected as evidence to a person, company or published record is kept, and Avi's own posts are never deleted. Deletes use the soft `delete_selected_graph_objects` so they can be restored.
 
 ## 8. Hand-offs between skills
 
@@ -237,9 +236,14 @@ Re-run the audit after each migration step. The contract is met when:
 | Contacts and companies with no identity key, created after adoption | 0 | n/a |
 | Maintenance queue size | ≤ 8,000 characters | 15,053 |
 
-## 11. Decisions for Avi
+## 11. Decisions made (2026-12-06)
 
-1. Confirm the five layers and the exclusion filter.
-2. Keep sensitive state in YouSpot encoded (this contract), or move `private` payloads out of YouSpot entirely and publish only summaries.
-3. Approve testing the file store in §5.4 with one test file before migrating.
-4. Rule on the audit's deletion candidates (633 logs, 531 stubs, 4 duplicate pairs) and on retention for third-party LinkedIn post captures.
+1. Skill state is stored as notes only. File storage failed in an earlier test.
+2. Personal information stays in YouSpot, encoded and excluded from retrieval.
+3. Audit deletion candidates are deleted (soft delete, restorable):
+   - 553 agent traces and 77 briefings.
+   - 246 stub contacts and 326 stub companies (no description, no URL).
+   - 4 duplicate company pairs merged.
+   - About 244 third-party LinkedIn posts older than 30 days. About 4,700 older captures remain, to be removed by the retention rule in §7.2. The sweep is not finished.
+   - Not yet done: 5 duplicate files and the chat and prompt log objects.
+4. Third-party topic-watch LinkedIn posts are kept 30 days (§7.2).
