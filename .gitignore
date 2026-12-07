@@ -1,0 +1,8 @@
+dist/
+**/data/
+__pycache__/
+*.pyc
+live/tracker/node_modules/
+live/tracker/app.jsx
+live/tracker/tracker.bundle.js
+live/tracker/package-lock.json

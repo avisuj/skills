@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wealth Ledger</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#12213a;
+    --ink-soft:#3d5170;
+    --paper:#f6f3ea;
+    --paper-line:#d8d2bf;
+    --brass:#a9762f;
+    --brass-soft:#e4d3ae;
+    --green:#2f5d4f;
+    --red:#8c3a2b;
+    --card:#fffdf7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Georgia",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:"Courier New",monospace;font-variant-numeric:tabular-nums;}
+  header{
+    padding:36px 40px 22px;
+    border-bottom:2px solid var(--ink);
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;
+  }
+  header .title-block h1{
+    margin:0; font-size:30px; letter-spacing:0.3px; font-weight:600;
+  }
+  header .title-block .sub{
+    font-family:"Courier New",monospace; font-size:12px; color:var(--ink-soft); letter-spacing:1.5px; text-transform:uppercase; margin-top:4px;
+  }
+  header .asof{
+    font-family:"Courier New",monospace; font-size:12px; color:var(--ink-soft); text-align:right;
+  }
+  nav{
+    display:flex; gap:2px; padding:0 40px; background:var(--paper);
+    border-bottom:1px solid var(--paper-line); overflow-x:auto;
+  }
+  nav button{
+    background:none; border:none; cursor:pointer;
+    font-family:"Courier New",monospace; font-size:13px; letter-spacing:0.5px;
+    padding:14px 18px; color:var(--ink-soft); border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  nav button.active{ color:var(--ink); border-bottom-color:var(--brass); font-weight:700;}
+  main{ padding:32px 40px 60px; max-width:1180px; margin:0 auto;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .grid{display:grid; gap:20px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-5{grid-template-columns:repeat(5,1fr);}
+  .stat-card.target{ border-left:3px solid var(--accent, #b08d57); }
+  .stat-card.actual{ border-left:3px solid var(--ink-soft); }
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:1.4fr 1fr;}
+  @media(max-width:900px){ .grid-4{grid-template-columns:repeat(2,1fr);} .grid-5{grid-template-columns:repeat(2,1fr);} .grid-3{grid-template-columns:repeat(2,1fr);} .grid-2{grid-template-columns:1fr;} }
+  .card{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:2px;
+    padding:20px 22px; position:relative;
+  }
+  .card h3{
+    margin:0 0 14px; font-size:12px; letter-spacing:1.2px; text-transform:uppercase;
+    color:var(--ink-soft); font-family:"Courier New",monospace; font-weight:700;
+    border-bottom:1px solid var(--paper-line); padding-bottom:8px;
+  }
+  .stat-card .value{ font-size:28px; font-weight:700; }
+  .stat-card .label{ font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .stat-card .delta{ font-size:12px; margin-top:8px; font-family:"Courier New",monospace;}
+  .delta.up{color:var(--green);}
+  .delta.down{color:var(--red);}
+  canvas{max-width:100%;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{ text-align:left; font-family:"Courier New",monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--ink-soft); padding:6px 8px; border-bottom:1px solid var(--ink);}
+  td{ padding:7px 8px; border-bottom:1px solid var(--paper-line);}
+  tr:last-child td{border-bottom:none;}
+  .right{text-align:right;}
+  .goal-card{ display:flex; flex-direction:column; gap:10px;}
+  .goal-head{ display:flex; justify-content:space-between; align-items:baseline;}
+  .goal-title{font-size:15px; font-weight:700;}
+  .goal-status{font-family:"Courier New",monospace; font-size:11px; padding:2px 8px; border-radius:10px; letter-spacing:0.5px;}
+  .status-ontrack{background:#dcebe3; color:var(--green);}
+  .status-watch{background:#f3e3cf; color:var(--brass);}
+  .status-risk{background:#f0dbd4; color:var(--red);}
+  .bar-track{ height:10px; background:var(--brass-soft); border-radius:5px; overflow:hidden;}
+  .bar-fill{ height:100%; background:var(--ink); border-radius:5px;}
+  .goal-detail{font-size:12.5px; color:var(--ink-soft); line-height:1.5;}
+  .note{
+    font-size:12.5px; color:var(--ink-soft); border-left:3px solid var(--brass); padding:8px 14px;
+    background:#fbf6ea; margin-top:18px; line-height:1.55;
+  }
+  .flag{border-left-color:var(--red); background:#fbf0ed;}
+  .horizon-filter{
+    display:flex; align-items:center; gap:8px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .horizon-label{
+    font-family:"Courier New",monospace; font-size:11px; letter-spacing:1.2px; color:var(--ink-soft); margin-right:6px;
+  }
+  .horizon-filter button{
+    font-family:"Courier New",monospace; font-size:12px; letter-spacing:0.4px;
+    background:var(--card); border:1px solid var(--paper-line); color:var(--ink-soft);
+    padding:7px 16px; border-radius:3px; cursor:pointer;
+  }
+  .horizon-filter button:hover{ border-color:var(--brass); color:var(--ink); }
+  .horizon-filter button.active{
+    background:var(--ink); border-color:var(--ink); color:var(--paper);
+  }
+  footer{
+    padding:24px 40px 40px; font-family:"Courier New",monospace; font-size:11px; color:var(--ink-soft); text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Wealth Ledger<span id="household"></span></h1>
+    <div class="sub">Rebuilt from Financial_Performance.xlsx · assets, allocation, budget &amp; goal tracking</div>
+  </div>
+  <div class="asof">AS OF FY2026 · MODEL THROUGH 2030 · GOALS THROUGH 2045</div>
+</header>
+
+<nav id="tabs">
+  <button data-view="overview" class="active">01 · Overview</button>
+  <button data-view="allocation">02 · Allocation</button>
+  <button data-view="budget">03 · Budget & Spending</button>
+  <button data-view="goals">04 · Goal Tracker</button>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section class="view active" id="view-overview">
+    <div class="horizon-filter" id="horizonFilter">
+      <span class="horizon-label">TIME HORIZON</span>
+      <button data-years="5">5 Years</button>
+      <button data-years="10">10 Years</button>
+      <button data-years="15">15 Years</button>
+      <button data-years="20">20 Years</button>
+    </div>
+    <div class="grid grid-5" id="stat-cards"></div>
+    <div class="card" style="margin-top:20px;">
+      <h3 id="netWorthChartTitle">Net Worth · Assets · Liabilities</h3>
+      <canvas id="chartNetWorth" height="90"></canvas>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card">
+        <h3>Asset Composition Over Time</h3>
+        <canvas id="chartComposition" height="110"></canvas>
+      </div>
+      <div class="card">
+        <h3>Year-over-Year Net Worth Growth</h3>
+        <canvas id="chartGrowth" height="110"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3 id="assetMixTitle">Where the Balance Sheet Lives</h3>
+      <canvas id="chartAssetMix" height="90"></canvas>
+    </div>
+    <div class="note" id="overviewNote"></div>
+  </section>
+
+  <!-- ALLOCATION -->
+  <section class="view" id="view-allocation">
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 id="allocTitle">Rollover IRA — Target vs Actual</h3>
+        <canvas id="chartAllocation" height="180"></canvas>
+      </div>
+      <div class="card">
+        <h3>Rebalancing Detail</h3>
+        <table>
+          <thead><tr><th>Security</th><th class="right">Target</th><th class="right">Actual</th><th class="right">Deviation</th></tr></thead>
+          <tbody id="allocTable"></tbody>
+        </table>
+        <div class="note" id="allocNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section class="view" id="view-budget">
+    <div class="grid grid-4" id="spend-stats"></div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card">
+        <h3>Recurring Monthly Obligations</h3>
+        <table>
+          <thead><tr><th>Category</th><th class="right">Amount</th></tr></thead>
+          <tbody id="budgetTable"></tbody>
+          <tfoot><tr><td style="font-weight:700;">Total</td><td class="right num" style="font-weight:700;" id="budgetTotal"></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Semi-Monthly Paycheck Split</h3>
+        <canvas id="chartPaycheck" height="180"></canvas>
+      </div>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card">
+        <h3>2026 YTD Spend by Category (Jan–Jul)</h3>
+        <canvas id="chartSpendCat" height="200"></canvas>
+      </div>
+      <div class="card">
+        <h3>Monthly Spend Total</h3>
+        <canvas id="chartMonthly" height="200"></canvas>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>Monthly Trend — Top 5 Spend Categories</h3>
+      <canvas id="chartMonthlyCat" height="90"></canvas>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>Largest Single Transactions, 2026 YTD</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="right">Amount</th></tr></thead>
+        <tbody id="bigTxTable"></tbody>
+      </table>
+    </div>
+    <div class="note" id="spendNote"></div>
+  </section>
+
+  <!-- GOALS -->
+  <section class="view" id="view-goals">
+    <div class="grid grid-2" id="goal-cards" style="grid-template-columns:1fr 1fr;"></div>
+    <div class="note flag">
+      These read-outs are calculated directly against the spreadsheet's own figures and stated model assumptions — they are not independent projections. Where a goal depends on the condo closing or debt payoff executing on schedule, that dependency is called out below rather than assumed.
+    </div>
+  </section>
+
+</main>
+
+<footer>WEALTH LEDGER · GENERATED FROM Financial_Performance.xlsx · NOT INVESTMENT ADVICE — FOR PLANNING DISCUSSION ONLY</footer>
+
+<script>
+/* ===== FINANCIAL_DATA_START ===== */
+const FINANCIAL_DATA = {};
+/* ===== FINANCIAL_DATA_END ===== */
+
+const perf = FINANCIAL_DATA.perf;
+const rollover = FINANCIAL_DATA.rollover;
+const budget = FINANCIAL_DATA.budget;
+const paycheck = FINANCIAL_DATA.paycheck;
+const spending = FINANCIAL_DATA.spending;
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+// ---------- COLORS ----------
+const INK="#12213a", BRASS="#a9762f", GREEN="#2f5d4f", RED="#8c3a2b", SOFT="#3d5170", PAPER="#f6f3ea";
+Chart.defaults.font.family = "'Courier New', monospace";
+Chart.defaults.color = SOFT;
+
+function fmt(n){
+  if(n===null||n===undefined||isNaN(n)) return "—";
+  return "$"+Math.round(n).toLocaleString();
+}
+function fmtCompact(n){
+  if(n>=1e6) return "$"+(n/1e6).toFixed(2)+"M";
+  if(n>=1e3) return "$"+(n/1e3).toFixed(0)+"k";
+  return "$"+Math.round(n);
+}
+
+// ---------- TAB SWITCHING ----------
+document.querySelectorAll('#tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+});
+
+// ---------- OVERVIEW STAT CARDS + CHARTS (horizon-filterable) ----------
+// "Current" = FINANCIAL_DATA.meta.current_year — the last year backed by real account
+// balances rather than a model projection. Years after it in perf.* are forecasts.
+const idxCurrent = perf.years.indexOf(FINANCIAL_DATA.meta.current_year);
+const idxPrior = idxCurrent - 1;
+const currentYear = perf.years[idxCurrent];
+const nwCurrent = perf.networth[idxCurrent];
+const assetsCurrent = perf.assets[idxCurrent];
+const liabCurrent = perf.liabilities[idxCurrent];
+const lastModelYear = perf.years[perf.years.length - 1];
+
+function yoyDelta(arr){
+  if (idxPrior < 0 || arr[idxPrior] == null || arr[idxPrior] === 0) return null;
+  return ((arr[idxCurrent]/arr[idxPrior])-1)*100;
+}
+const nwDelta = yoyDelta(perf.networth);
+const assetsDelta = yoyDelta(perf.assets);
+const liabDelta = yoyDelta(perf.liabilities);
+
+function deltaLabel(d, invertGood){
+  if (d == null) return `as of FY${currentYear}`;
+  return (d>=0?'+':'') + d.toFixed(1) + '% YoY';
+}
+
+let netWorthChart, compositionChart, growthChart;
+
+function renderOverview(horizonYears){
+  // ---- Stat cards (first block fixed to current year; last depends on horizon) ----
+  // If meta carries an explicit target-vs-actual split for the current year, show both
+  // plainly labeled rather than letting the target figure pass as an actual balance.
+  const tva = FINANCIAL_DATA.meta.networth_target_vs_actual;
+  const hasSplit = tva && tva.year === currentYear;
+
+  const stats = [];
+  if (hasSplit) {
+    stats.push({label:`Net Worth (Target), FY${currentYear}`, value: fmtCompact(tva.target_networth), delta: deltaLabel(nwDelta), up: nwDelta==null || nwDelta>=0, cls:'target'});
+    const gap = tva.actual_networth - tva.target_networth;
+    const gapLabel = `${gap>=0?'+':'-'}${fmtCompact(Math.abs(gap))} vs target`;
+    stats.push({label:`Net Worth (Actual), FY${currentYear}`, value: fmtCompact(tva.actual_networth), delta: gapLabel, up: gap>=0, cls:'actual'});
+  } else {
+    stats.push({label:`Net Worth, FY${currentYear}`, value: fmtCompact(nwCurrent), delta: deltaLabel(nwDelta), up: nwDelta==null || nwDelta>=0});
+  }
+  stats.push({label:`Total Assets, FY${currentYear}`, value: fmtCompact(assetsCurrent), delta: deltaLabel(assetsDelta), up: assetsDelta==null || assetsDelta>=0});
+  stats.push({label:`Total Liabilities, FY${currentYear}`, value: fmtCompact(liabCurrent), delta: deltaLabel(liabDelta, true), up: liabDelta==null || liabDelta<=0});
+
+  let forecastYear = String(Number(currentYear) + horizonYears);
+  if (perf.years.indexOf(forecastYear) === -1) forecastYear = lastModelYear;
+  const idxForecast = perf.years.indexOf(forecastYear);
+  if (idxForecast !== -1 && idxForecast !== idxCurrent && perf.networth[idxForecast] != null) {
+    const nwForecast = perf.networth[idxForecast];
+    const yearsOut = Number(forecastYear) - Number(currentYear);
+    const growthPct = ((nwForecast/nwCurrent)-1)*100;
+    stats.push({
+      label: `Modeled Net Worth, ${forecastYear}`,
+      value: fmtCompact(nwForecast),
+      delta: (growthPct>=0?'+':'') + growthPct.toFixed(0) + `% over ${yearsOut} yr${yearsOut===1?'':'s'}`,
+      up: growthPct >= 0
+    });
+  }
+
+  document.getElementById('stat-cards').innerHTML = stats.map(s=>`
+    <div class="card stat-card${s.cls?' '+s.cls:''}">
+      <div class="label">${s.label}</div>
+      <div class="value num">${s.value}</div>
+      <div class="delta ${s.up?'up':'down'}">${s.delta}</div>
+    </div>`).join('');
+
+  // ---- Slice perf data from earliest history through current_year + horizon ----
+  let endYear = Number(currentYear) + horizonYears;
+  let endIdx = perf.years.findIndex(y => Number(y) > endYear);
+  if (endIdx === -1) endIdx = perf.years.length; else endIdx = endIdx; // slice is exclusive at this index
+  const years = perf.years.slice(0, endIdx);
+  const slice = key => perf[key].slice(0, endIdx);
+
+  document.getElementById('netWorthChartTitle').textContent =
+    `Net Worth · Assets · Liabilities (through ${years[years.length-1]}, ${horizonYears}-yr horizon)`;
+
+  if (netWorthChart) netWorthChart.destroy();
+  netWorthChart = new Chart(document.getElementById('chartNetWorth'),{
+    type:'line',
+    data:{
+      labels: years,
+      datasets:[
+        {label:'Assets', data:slice('assets'), borderColor:INK, backgroundColor:'transparent', tension:0.25, spanGaps:true},
+        {label:'Net Worth', data:slice('networth'), borderColor:GREEN, backgroundColor:'rgba(47,93,79,0.08)', fill:true, tension:0.25, spanGaps:true, borderWidth:3},
+        {label:'Liabilities', data:slice('liabilities'), borderColor:RED, backgroundColor:'transparent', borderDash:[4,3], tension:0.25, spanGaps:true},
+      ]
+    },
+    options:{
+      responsive:true,
+      interaction:{mode:'index', intersect:false},
+      plugins:{legend:{position:'top', labels:{boxWidth:12}}, tooltip:{callbacks:{label:(c)=>c.dataset.label+': '+fmt(c.parsed.y)}}},
+      scales:{ y:{ ticks:{ callback:(v)=>fmtCompact(v) }, grid:{color:'#e4dfd0'} }, x:{grid:{display:false}} }
+    }
+  });
+
+  if (compositionChart) compositionChart.destroy();
+  compositionChart = new Chart(document.getElementById('chartComposition'),{
+    type:'line',
+    data:{
+      labels: years,
+      datasets:[
+        {label:'Investment', data:slice('investment'), borderColor:GREEN, backgroundColor:'rgba(47,93,79,0.35)', fill:true, spanGaps:true, tension:0.2},
+        {label:'Property', data:slice('property'), borderColor:BRASS, backgroundColor:'rgba(169,118,47,0.30)', fill:true, spanGaps:true, tension:0.2},
+        {label:'Insurance', data:slice('insurance'), borderColor:INK, backgroundColor:'rgba(18,33,58,0.25)', fill:true, spanGaps:true, tension:0.2},
+        {label:'Bank', data:slice('bank'), borderColor:RED, backgroundColor:'rgba(140,58,43,0.25)', fill:true, spanGaps:true, tension:0.2},
+        {label:'Other', data:slice('other'), borderColor:SOFT, backgroundColor:'rgba(61,81,112,0.2)', fill:true, spanGaps:true, tension:0.2},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:10}}}},
+      scales:{ y:{ stacked:true, ticks:{callback:(v)=>fmtCompact(v)}, grid:{color:'#e4dfd0'} }, x:{stacked:true, grid:{display:false}} }
+    }
+  });
+
+  const netw = slice('networth');
+  const growthPctArr = years.map((y,i)=>{
+    if(i===0 || netw[i-1]==null || netw[i]==null) return null;
+    return ((netw[i]/netw[i-1])-1)*100;
+  });
+  if (growthChart) growthChart.destroy();
+  growthChart = new Chart(document.getElementById('chartGrowth'),{
+    type:'bar',
+    data:{ labels:years, datasets:[{label:'Net Worth Growth %', data:growthPctArr, backgroundColor: growthPctArr.map(v=> v<0? RED: BRASS)}] },
+    options:{ plugins:{legend:{display:false}}, scales:{ y:{ ticks:{callback:(v)=>v+'%'}, grid:{color:'#e4dfd0'} }, x:{grid:{display:false}} } }
+  });
+
+  document.getElementById('overviewNote').innerHTML =
+    `Showing FY${years[0]}–${years[years.length-1]} (a ${horizonYears}-year look forward from FY${currentYear}). Years through FY${currentYear} are actual account balances; years after are model projections from the financial plan. Historical net worth CAGR (2013–2025) ran ~24.4%; the plan's forward assumption is more conservative — use the horizon buttons above to compare near-term vs. long-term trajectory.`;
+}
+
+// Wire up horizon filter buttons
+document.querySelectorAll('#horizonFilter button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#horizonFilter button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderOverview(Number(btn.dataset.years));
+  });
+});
+// Default view: 5-year horizon
+document.querySelector('#horizonFilter button[data-years="5"]').classList.add('active');
+renderOverview(5);
+
+// ---------- ALLOCATION ----------
+new Chart(document.getElementById('chartAllocation'),{
+  type:'bar',
+  data:{
+    labels: rollover.labels,
+    datasets:[
+      {label:'Target', data:rollover.target, backgroundColor:BRASS},
+      {label:'Actual', data:rollover.actual, backgroundColor:INK},
+    ]
+  },
+  options:{ plugins:{legend:{position:'top'}}, scales:{ y:{ ticks:{callback:(v)=>fmtCompact(v)}, grid:{color:'#e4dfd0'} }, x:{grid:{display:false}} } }
+});
+
+const outlook = FINANCIAL_DATA.meta.rollover_outlook;
+if (outlook) {
+  document.getElementById('allocTitle').textContent = `Rollover IRA — Target vs Actual (Outlook: ${outlook.classification})`;
+  document.getElementById('allocNote').innerHTML = `<strong>${outlook.classification}</strong> as of ${outlook.as_of}: ${outlook.rationale} <em>Re-classified on each skill run — this is a judgment call, not a mechanical formula.</em>${(rollover.standing_note ? '<br><br>' + rollover.standing_note : '')}`;
+}
+
+document.getElementById('allocTable').innerHTML = rollover.labels.map((l,i)=>{
+  const dev = rollover.actual[i]-rollover.target[i];
+  const cls = dev<0?'down':'up';
+  return `<tr><td>${l}</td><td class="right num">${fmt(rollover.target[i])}</td><td class="right num">${fmt(rollover.actual[i])}</td><td class="right num ${cls}" style="color:${dev<0?RED:GREEN}">${dev>=0?'+':''}${fmt(dev)}</td></tr>`;
+}).join('');
+
+// ---------- ASSET MIX 2025 (DOUGHNUT) ----------
+document.getElementById('assetMixTitle').textContent = `Where the Balance Sheet Lives (FY${currentYear})`;
+new Chart(document.getElementById('chartAssetMix'),{
+  type:'doughnut',
+  data:{
+    labels:['Investment','Property','Insurance','Bank','Other'],
+    datasets:[{ data:[perf.investment[idxCurrent],perf.property[idxCurrent],perf.insurance[idxCurrent],perf.bank[idxCurrent],perf.other[idxCurrent]],
+      backgroundColor:[GREEN,BRASS,INK,RED,SOFT] }]
+  },
+  options:{ plugins:{legend:{position:'right'}} }
+});
+
+// ---------- BUDGET TABLE ----------
+document.getElementById('budgetTable').innerHTML = budget.map(([c,a])=>`<tr><td>${c}</td><td class="right num">${fmt(a)}</td></tr>`).join('');
+document.getElementById('budgetTotal').textContent = fmt(budget.reduce((s,[,a])=>s+a,0));
+
+// ---------- PAYCHECK SPLIT ----------
+new Chart(document.getElementById('chartPaycheck'),{
+  type:'doughnut',
+  data:{ labels: paycheck.labels, datasets:[{ data: paycheck.values, backgroundColor:[
+    GREEN,BRASS,INK,RED,SOFT,"#c9a13b","#5b7d9a","#7a4a3a","#4d6b5a","#9c6b3d","#2f4a63","#8a6d4f","#6b8a7a","#a15c4a","#3d6b6b","#7d5a8a"
+  ] }] },
+  options:{ plugins:{legend:{position:'right', labels:{boxWidth:10,font:{size:10}}}} }
+});
+
+// ---------- SPEND STAT CARDS ----------
+const monthsWithData = spending.monthlyTotals.map((v,i)=>v!=null?i:null).filter(i=>i!==null);
+const avgMonthly = spending.totalSpend/monthsWithData.length;
+const peakIdx = monthsWithData.reduce((best,i)=> spending.monthlyTotals[i]>spending.monthlyTotals[best]?i:best, monthsWithData[0]);
+const lowIdx = monthsWithData.reduce((best,i)=> spending.monthlyTotals[i]<spending.monthlyTotals[best]?i:best, monthsWithData[0]);
+const spendStats = [
+  {label:"Total Spend, 2026 YTD", value: fmtCompact(spending.totalSpend), delta: spending.txCount+" transactions"},
+  {label:"Average Monthly Spend", value: fmtCompact(avgMonthly), delta:`across ${monthsWithData.length} months of data`},
+  {label:"Peak Month", value: MONTH_NAMES[peakIdx], delta: fmt(spending.monthlyTotals[peakIdx])+" total"},
+  {label:"Lightest Month", value: MONTH_NAMES[lowIdx], delta: fmt(spending.monthlyTotals[lowIdx])+" total"},
+];
+document.getElementById('spend-stats').innerHTML = spendStats.map(s=>`
+  <div class="card stat-card">
+    <div class="label">${s.label}</div>
+    <div class="value num">${s.value}</div>
+    <div class="delta up">${s.delta}</div>
+  </div>`).join('');
+
+// ---------- SPEND BY CATEGORY ----------
+new Chart(document.getElementById('chartSpendCat'),{
+  type:'bar',
+  data:{ labels: spending.catLabels, datasets:[{label:'2026 YTD Spend', data: spending.catValues, backgroundColor: spending.catLabels.map((_,i)=> i===0?RED:BRASS)}] },
+  options:{ indexAxis:'y', plugins:{legend:{display:false}}, scales:{ x:{ ticks:{callback:(v)=>fmtCompact(v)}, grid:{color:'#e4dfd0'} }, y:{grid:{display:false}} } }
+});
+
+// ---------- MONTHLY TOTAL ----------
+new Chart(document.getElementById('chartMonthly'),{
+  type:'bar',
+  data:{ labels: MONTH_NAMES, datasets:[{label:'Monthly Spend', data: spending.monthlyTotals, backgroundColor: INK}] },
+  options:{ plugins:{legend:{display:false}}, scales:{ y:{ ticks:{callback:(v)=>fmtCompact(v)}, grid:{color:'#e4dfd0'} }, x:{grid:{display:false}} } }
+});
+
+// ---------- MONTHLY TREND, TOP 5 CATEGORIES ----------
+const catColors = [GREEN,BRASS,INK,RED,SOFT];
+new Chart(document.getElementById('chartMonthlyCat'),{
+  type:'line',
+  data:{
+    labels: MONTH_NAMES,
+    datasets: spending.top5.map((c,i)=>({
+      label:c, data: spending.monthlyCat[c], borderColor: catColors[i], backgroundColor:'transparent', tension:0.25, spanGaps:true
+    }))
+  },
+  options:{ plugins:{legend:{position:'bottom', labels:{boxWidth:10,font:{size:10}}}}, scales:{ y:{ ticks:{callback:(v)=>fmtCompact(v)}, grid:{color:'#e4dfd0'} }, x:{grid:{display:false}} } }
+});
+
+// ---------- LARGEST TRANSACTIONS ----------
+document.getElementById('bigTxTable').innerHTML = spending.bigTx.map(t=>`
+  <tr><td class="num">${t.Date}</td><td>${t.Description}</td><td>${t.Category}</td><td class="right num">${fmt(t.Amount)}</td></tr>
+`).join('');
+
+document.getElementById('spendNote').innerHTML = `${spending.catLabels[0]} was the single largest spend category across Jan–Jul 2026 at ${fmt(spending.catValues[0])} — driven almost entirely by Parkside renovation contractors (Hoffmann Brothers, Jerrod Stewart) rather than an ongoing bill; it's a one-time project cost, not part of the recurring monthly budget below. Excluding renovation-related categories (Repairs & Maintenance, Home Improvement), the largest recurring pressure points are Healthcare/Medical and Utilities. The recurring monthly obligations table has been rebuilt from actual bill-paying patterns in this data rather than a manually maintained list.`;
+
+// ---------- GOALS ----------
+// Goals render straight from FINANCIAL_DATA.goals — edit the data block, not this code.
+const goals = FINANCIAL_DATA.goals;
+
+const statusClass = {"on-track":"status-ontrack","watch":"status-watch","risk":"status-risk"};
+const statusLabel = {"on-track":"ON TRACK","watch":"WATCH","risk":"AT RISK"};
+
+document.getElementById('goal-cards').innerHTML = goals.map(g=>`
+  <div class="card goal-card">
+    <div class="goal-head">
+      <div class="goal-title">${g.title}</div>
+      <div class="goal-status ${statusClass[g.status]}">${statusLabel[g.status]}</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${g.pct}%; background:${g.status==='risk'?RED:g.status==='watch'?BRASS:GREEN};"></div></div>
+    <div class="goal-detail">${g.detail}</div>
+  </div>
+`).join('');
+</script>
+
+</body>
+</html>
