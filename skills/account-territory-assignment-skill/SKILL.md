@@ -1,0 +1,28 @@
+---
+name: "account-territory-assignment-skill"
+description: Assign a list of accounts to Quisitive sales regions by headquarters location, with a regional summary and an Excel workbook. Use whenever the user provides company accounts (pasted, CSV, or Excel) and asks for territory or region assignment, HQ enrichment, a regional breakdown, or account distribution.
+---
+
+# Account Territory Assignment
+
+Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The region map (which states belong to which sales region) is in this skill's `profile` record, `skill-store/account-territory-assignment-skill/profile`. Read it at the start of every run. If it can't be read, say so and stop rather than guess the regions.
+
+An HQ outside the US → **International**. An unresolvable HQ → **Unknown**.
+
+## Steps
+
+1. **Read the brain.** Load the newest `Territory Assignment` note and reuse the HQ and region of any account already assigned, unless he asks to re-check. For the rest, look for the account's company object in his graph and use a stored HQ location.
+2. **Parse** the list (text, CSV or Excel), keeping every input field (TPID, website and so on).
+3. **Find HQ** city, state and country for anything step 1 didn't settle: prior knowledge first, then web search for ambiguous or lesser-known companies. Note in Notes when the source was the brain.
+   - Multiple HQs → the primary or global HQ.
+   - Relocated → the current HQ (search if unsure).
+   - Subsidiaries → their own HQ unless told otherwise.
+   - A website that belongs to a vendor or platform rather than the account → flag it in Notes and resolve the HQ from the name.
+4. **Assign** the region from the state, using the profile's map.
+5. **In chat, the summary first:** Region · # Accounts · % of Total (1 decimal), omitting zero rows, with a bold TOTAL.
+6. **Then the account table:** Account Name, any input fields, HQ City, HQ State, HQ Country, Sales Region. Sort by region, then name. Below it, list Unknown accounts with the reason.
+7. **Always build the Excel** (read the xlsx skill first) at `/mnt/user-data/outputs/account_territory_assignment.xlsx`, then present it:
+   - **Account Assignments:** all input columns plus HQ City, HQ State, HQ Country, Sales Region, Notes, sorted by region, then name.
+   - **Regional Summary:** Region, # Accounts, % of Total, plus a bold TOTAL row.
+   - **Formatting (Quisitive 2026 brand):** bold white header text on Knowing Navy `0C193A`, alternate rows light cyan `E6F7FB`, freeze panes at `A2`, column widths = longest content + 4.
+8. **Publish** `Territory Assignment YYYY-MM-DD` (CONTRACT.md).

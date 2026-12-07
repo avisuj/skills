@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month in Review</title>
+<style>
+  :root{
+    --bg:#09090b; --card:#18181b; --card2:#111113; --border:#27272a;
+    --amber:#f59e0b; --z200:#e4e4e7; --z300:#d4d4d8; --z400:#a1a1aa; --z500:#71717a;
+    --green:#22c55e; --red:#ef4444; --yellow:#eab308; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--z200);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  h1{font-family:Georgia,serif;font-size:22px;letter-spacing:.04em;color:var(--amber);margin:0}
+  .stamp{font-size:11px;color:var(--z500);margin:2px 0 14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+  .tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--z400);padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .tabs button.on{color:var(--amber);border-bottom-color:var(--amber)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);font-weight:600;margin:0 0 6px}
+  .muted{color:var(--z400)} .dim{color:var(--z500)} .small{font-size:12px}
+  .row{display:flex;flex-wrap:wrap;gap:12px} .col{flex:1 1 280px;min-width:0}
+  select,button.btn{background:var(--card2);color:var(--z200);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px}
+  button.btn{cursor:pointer} button.btn:hover{border-color:var(--amber)}
+  ul.plain{margin:4px 0 0;padding-left:18px} ul.plain li{margin:3px 0}
+  .badge{display:inline-block;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:600;border:1px solid}
+  .b-full{color:var(--green);border-color:#22c55e55;background:#22c55e18}
+  .b-partial{color:var(--yellow);border-color:#eab30855;background:#eab30818}
+  .b-metrics_only{color:var(--z400);border-color:#71717a55;background:#71717a18}
+  .s-honored{color:var(--green)} .s-mixed{color:var(--yellow)} .s-drifted{color:var(--red)} .s-stalled{color:var(--red)} .s-unknown{color:var(--z500)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:var(--z500)}
+  .dot.honored{background:var(--green)} .dot.mixed{background:var(--yellow)} .dot.drifted,.dot.stalled{background:var(--red)} .dot.unknown{background:#3f3f46}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .tile{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;min-height:96px}
+  .tile:hover{border-color:var(--amber)} .tile.empty{opacity:.35;cursor:default}
+  .tile .m{font-weight:700;color:var(--z200)}
+  .callout{border-left:3px solid var(--amber);background:#f59e0b10;padding:8px 12px;border-radius:0 6px 6px 0;margin:4px 0}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--z400);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border)}
+  td{padding:4px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+  td.n,th.n{text-align:right;font-family:ui-monospace,monospace}
+  .good{color:var(--green)} .bad{color:var(--red)} .flat{color:var(--z400)}
+  .bar{height:8px;background:var(--amber);border-radius:3px}
+  .chip{display:inline-block;background:#27272a;border-radius:10px;padding:1px 8px;font-size:11px;margin:2px 3px 2px 0;color:var(--z300)}
+.gs{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;border:1px solid}
+  .gs.good{color:var(--green);border-color:#22c55e55;background:#22c55e14}.gs.bad{color:var(--red);border-color:#ef444455;background:#ef444414}.gs.flat{color:var(--z400);border-color:#71717a55;background:#71717a14}
+  .t-y{color:var(--green)}.t-n{color:var(--red)}.t-p{color:var(--yellow)}
+  details.q{background:#111113;border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:6px 0}
+  details.q summary{cursor:pointer}
+  .spark{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px;cursor:pointer}
+  .spark:hover{border-color:var(--amber)}
+  svg text{fill:#a1a1aa;font-size:10px}
+  .nav{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  @media print{body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff}.tabs,.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MONTH IN REVIEW</h1>
+  <div class="stamp" id="stamp"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+</div>
+<script>
+/* ===== REVIEW_DATA_START ===== */
+const REVIEW_DATA = {"months": [], "metric_defs": [], "domains": ["family","wholeness","sales"], "last_updated": ""};
+/* ===== REVIEW_DATA_END ===== */
+/* ===== IDP_DOC_START ===== */
+const IDP_DOC = "";
+/* ===== IDP_DOC_END ===== */
+/* ===== OBIT_DOC_START ===== */
+const OBIT_DOC = "";
+/* ===== OBIT_DOC_END ===== */
+
+const D = REVIEW_DATA;
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const STATUS_LABEL = {full:"Full review", partial:"Partial", metrics_only:"Metrics only"};
+const DOMAIN_LABEL = {family:"Family", wholeness:"Wholeness", sales:"Sales"};
+const TABS = ["Timeline","Month","Threads","Goals","Plan","Year","Decade","Obituary"];
+const state = {tab:0, month:null, metric:null, year:null, gmonth:null};
+
+const months = (D.months||[]).slice().sort((a,b)=>a.month<b.month?-1:1);
+const defs = {}; (D.metric_defs||[]).forEach(d=>defs[d.key]=d);
+const yearReviews = {}; (D.year_reviews||[]).forEach(y=>yearReviews[y.year]=y);
+const annual = D.annual_metrics||{};
+const goals = D.goals||[]; const goalById = {}; goals.forEach(g=>{goalById[g.id]=g; (g.supports||[]).forEach(s=>goalById[s.id]=s);});
+const CAT = {is_it_a_goal:'Is it a goal?',push_harder:'Push harder?',new_goals:'New goals?',will_it_get_me_there:'Will it get me there?'};
+const GST = {on_track:'good',done:'good',behind:'bad',stalled:'bad',overdue:'bad',gated:'flat',dropped:'flat',unknown:'flat'};
+function allYears(){return [...new Set([...(D.months||[]).map(m=>m.month.slice(0,4)),...Object.keys(yearReviews),...Object.keys(annual)])].sort();}
+const byMonth = {}; months.forEach(m=>byMonth[m.month]=m);
+const visibleDefs = (D.metric_defs||[]).filter(d=>!d.hidden);
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function monthLabel(k){const [y,m]=k.split("-");return MONTH_NAMES[+m-1]+" "+y;}
+function shortLabel(k){const [y,m]=k.split("-");return MONTH_NAMES[+m-1].slice(0,3)+" "+y.slice(2);}
+function fmt(def,v){
+  if(v===null||v===undefined||Number.isNaN(v)) return "—";
+  const f=def?def.fmt:"dec1";
+  if(f==="usd"){const a=Math.abs(v); if(a>=1e6) return "$"+(v/1e6).toFixed(2)+"M"; if(a>=1e3) return "$"+(v/1e3).toFixed(1)+"K"; return "$"+Math.round(v);}
+  if(f==="pct") return v.toFixed(1)+"%";
+  if(f==="int") return Math.round(v).toLocaleString();
+  return (Math.round(v*10)/10).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+}
+function tone(def,delta){
+  if(!def||def.better==="none"||delta===0||delta===null) return "flat";
+  const up=delta>0; return ((def.better==="higher")===up)?"good":"bad";
+}
+function val(m,k){const v=m.metrics&&m.metrics[k]; return (typeof v==="number")?v:null;}
+function domainDots(m){
+  if(!m.drift) return "";
+  return D.domains.map(d=>{const s=(m.drift[d]&&m.drift[d].status)||"unknown";return `<span class="dot ${s}" title="${DOMAIN_LABEL[d]}: ${s}"></span>`;}).join("");
+}
+function list(items){return items&&items.length?`<ul class="plain">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:`<div class="dim small">Nothing archived.</div>`;}
+function setTab(i){state.tab=i;render();window.scrollTo(0,0);}
+function openMonth(k){state.month=k;state.tab=1;render();window.scrollTo(0,0);}
+
+/* ---------- charts ---------- */
+function lineChart(key,list,opts){
+  opts=opts||{}; const def=defs[key];
+  const pts=list.map((m,i)=>({i,k:m.month,v:val(m,key)}));
+  const vals=pts.filter(p=>p.v!==null).map(p=>p.v);
+  if(vals.length<1) return `<div class="dim small">No values archived for this metric.</div>`;
+  const band=def&&def.band?def.band:null;
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(band){list.forEach(m=>band.forEach(b=>{const v=val(m,b); if(v!==null){lo=Math.min(lo,v);hi=Math.max(hi,v);}}));}
+  if(lo===hi){lo-=1;hi+=1;}
+  const pad=(hi-lo)*0.12; lo-=pad; hi+=pad; if(def&&def.fmt!=="dec1"&&lo<0&&Math.min(...vals)>=0) lo=0;
+  const W=opts.w||800,H=opts.h||240,L=52,R=14,T=12,B=26;
+  const n=Math.max(list.length-1,1);
+  const X=i=>L+(W-L-R)*(list.length===1?0.5:i/n), Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(def?def.label:key)}">`;
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#27272a"/><text x="${L-6}" y="${y+3}" text-anchor="end">${esc(fmt(def,v))}</text>`;}
+  if(band){
+    const up=[],dn=[];
+    list.forEach((m,i)=>{const a=val(m,band[0]),b=val(m,band[1]); if(a!==null&&b!==null){up.push([X(i),Y(b)]);dn.push([X(i),Y(a)]);}});
+    if(up.length>1){s+=`<polygon points="${up.map(p=>p.join(",")).join(" ")} ${dn.reverse().map(p=>p.join(",")).join(" ")}" fill="#f59e0b22" stroke="#f59e0b55"/>`;}
+    else if(up.length===1){s+=`<line x1="${up[0][0]}" x2="${up[0][0]}" y1="${up[0][1]}" y2="${dn[0][1]}" stroke="#f59e0b" stroke-width="4"/>`;}
+  }
+  const step=Math.ceil(list.length/10);
+  list.forEach((m,i)=>{if(i%step===0) s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(shortLabel(m.month))}</text>`;});
+  let seg=[]; const flush=()=>{if(seg.length>1) s+=`<polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${seg.map(p=>p.join(",")).join(" ")}"/>`; seg=[];};
+  pts.forEach(p=>{ if(p.v===null){flush();} else seg.push([X(p.i),Y(p.v)]); }); flush();
+  pts.forEach(p=>{ if(p.v!==null) s+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="3.5" fill="#f59e0b"><title>${esc(monthLabel(p.k))}: ${esc(fmt(def,p.v))}</title></circle>`;});
+  return s+"</svg>";
+}
+function spark(key,list){
+  const def=defs[key]; const vs=list.map(m=>val(m,key)).filter(v=>v!==null);
+  if(vs.length<1) return "";
+  const first=vs[0],last=vs[vs.length-1],d=last-first;
+  const lo=Math.min(...vs),hi=Math.max(...vs),W=120,H=34;
+  const idx=list.map((m,i)=>({i,v:val(m,key)})).filter(p=>p.v!==null);
+  const pts=idx.map(p=>`${(W-4)*(list.length>1?p.i/(list.length-1):.5)+2},${H-4-(H-8)*((p.v-lo)/((hi-lo)||1))}`).join(" ");
+  return `<div class="spark" onclick="state.metric='${key}';render()">
+    <div class="small muted">${esc(def.label)}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="34"><polyline fill="none" stroke="#f59e0b" stroke-width="1.6" points="${pts}"/></svg>
+    <div class="small"><b>${esc(fmt(def,last))}</b> <span class="${tone(def,d)}">${vs.length>1?(d>0?"+":"")+esc(fmt(def,d)):""}</span> <span class="dim">· ${vs.length} pts</span></div></div>`;
+}
+
+/* ---------- views ---------- */
+function vTimeline(){
+  if(!months.length) return `<div class="card muted">No months archived yet. Run a Month in Review and archive it.</div>`;
+  const years=[...new Set(months.map(m=>m.month.slice(0,4)))];
+  return years.map(y=>{
+    let tiles="";
+    for(let mi=1;mi<=12;mi++){
+      const k=`${y}-${String(mi).padStart(2,"0")}`, m=byMonth[k];
+      if(!m){tiles+=`<div class="tile empty"><div class="m">${MONTH_NAMES[mi-1].slice(0,3)}</div><div class="dim small">—</div></div>`;continue;}
+      tiles+=`<div class="tile" onclick="openMonth('${k}')"><div class="m">${MONTH_NAMES[mi-1]} <span class="badge b-${m.status}">${STATUS_LABEL[m.status]||m.status}</span></div>
+        <div style="margin:4px 0">${domainDots(m)}</div>
+        <div class="small muted">${m.one_line?esc(m.one_line.length>120?m.one_line.slice(0,117)+"…":m.one_line):"<span class='dim'>No narrative archived.</span>"}</div></div>`;
+    }
+    return `<div class="card"><div class="eyebrow">${y}</div><div class="grid">${tiles}</div></div>`;
+  }).join("")+`<div class="small dim">Dots: Family · Wholeness · Sales (green honored, yellow mixed, red drifted or stalled, gray unknown).</div>`;
+}
+function writingCard(m){
+  if(!m.writing||!m.writing.length) return "";
+  return `<div class="card"><div class="eyebrow">Writing this month (blog)</div>${m.writing.map(w=>`<div style="margin:6px 0"><span class="small dim">${esc(w.date)}</span> <a href="${esc(w.url)}" target="_blank" rel="noopener" style="color:var(--amber)">${esc(w.title)}</a><div class="small muted">${esc(w.note||"")}</div></div>`).join("")}</div>`;
+}
+
+function tMark(v){return v===true?'<span class="t-y" title="yes">✓</span>':v===false?'<span class="t-n" title="no">✗</span>':'<span class="t-p" title="partly">~</span>';}
+function auditMonths(){return months.filter(m=>m.goals_audit);}
+function goalStatusAt(gid,mk){const m=byMonth[mk]; if(!m||!m.goals_audit) return null; const ga=m.goals_audit; return (ga.goals||[]).find(x=>x.id===gid)||(ga.supports||[]).find(x=>x.id===gid)||null;}
+function questionCards(ga){
+  if(!ga||!ga.questions||!ga.questions.length) return `<div class="dim small">No questions archived.</div>`;
+  return Object.keys(CAT).map(c=>{const qs=ga.questions.filter(q=>q.category===c); if(!qs.length) return ""; return `<div style="margin:8px 0"><div class="eyebrow">${CAT[c]}</div>${qs.map(q=>`<details class="q" ${q.answer?"":"open"}><summary>${esc(q.q)} <span class="chip">${q.answer?"answered":(q.status||"asked")}</span></summary><div class="small ${q.answer?"muted":"dim"}" style="margin-top:6px">${q.answer?esc(q.answer):"Unanswered. This carries into next month's audit."}</div></details>`).join("")}</div>`;}).join("");
+}
+function auditMonths(){return months.filter(m=>m.goals_audit);}
+function goalsAuditCard(m){
+  const ga=m.goals_audit; if(!ga) return "";
+  const cnt={}; (ga.goals||[]).forEach(x=>cnt[x.status]=(cnt[x.status]||0)+1);
+  return `<div class="card"><div class="eyebrow">Goals audit</div><div style="margin-bottom:6px">${Object.entries(cnt).map(([k,v])=>`<span class="gs ${GST[k]||'flat'}">${v} ${esc(k.replace("_"," "))}</span> `).join("")}</div>${(ga.goals||[]).filter(x=>x.status!=="unknown").map(x=>{const g=goalById[x.id]; return `<div style="margin:4px 0" class="small"><span class="gs ${GST[x.status]||'flat'}">${esc(x.status)}</span> <b>${esc(g?(g.title||g.text):x.id)}</b><div class="muted">${esc(x.evidence)}</div></div>`;}).join("")}<div class="eyebrow" style="margin-top:10px">Hard questions</div>${questionCards(ga)}${ga.new_goal_candidates&&ga.new_goal_candidates.length?`<div class="eyebrow" style="margin-top:8px">Candidates for new goals</div>${list(ga.new_goal_candidates)}`:""}</div>`;
+}
+function kindChip(k){return `<span class="chip">${esc(k)}</span>`;}
+function vGoals(){
+  if(!goals.length) return `<div class="card muted">No goals register yet. Run a Month in Review and the skill will build it from the IDP.</div>`;
+  const am=auditMonths(); if(!state.gmonth||!byMonth[state.gmonth]) state.gmonth=am.length?am[am.length-1].month:null;
+  const cur=state.gmonth?byMonth[state.gmonth]:null;
+  const north=goals.find(g=>g.level===1), lvl2=goals.filter(g=>g.level===2).sort((a,b)=>(a.rank||9)-(b.rank||9));
+  let h=`<div class="nav">${am.length?`<select onchange="state.gmonth=this.value;render()">${am.map(m=>`<option value="${m.month}" ${m.month===state.gmonth?"selected":""}>${esc(monthLabel(m.month))}</option>`).join("")}</select>`:""}<span class="small dim">${lvl2.length} goals under one north star · last audited ${esc(D.last_audited||"never")} · the tests and verdicts are Claude's first audit; you confirm or overrule them in a review</span></div>`;
+  if(north){const e=cur?goalStatusAt(north.id,cur.month):null; h+=`<div class="card" style="border-color:#f59e0b66"><div class="eyebrow">North star</div><div style="font-family:Georgia,serif;font-size:18px">${esc(north.text)}</div><div class="small muted" style="margin-top:6px"><b>Year-end test:</b> ${esc(north.success)}</div><div class="small" style="margin-top:6px">${esc(north.verdict)}</div></div>`;}
+  if(cur) h+=`<div class="card"><div class="eyebrow">Hard questions · ${esc(monthLabel(cur.month))}</div>${questionCards(cur.goals_audit)}${cur.goals_audit.new_goal_candidates&&cur.goals_audit.new_goal_candidates.length?`<div class="eyebrow" style="margin-top:8px">Candidates for new goals</div>${list(cur.goals_audit.new_goal_candidates)}`:""}</div>`;
+  h+=`<div class="small dim" style="margin:4px 0 8px">Tests on each goal: outcome · measurable · dated · in your control. ✓ yes, ✗ no, ~ partly. Beneath each goal are the supports that serve it: practices (habits), milestones, rules (triggers) and decisions (choices due by a date).</div>`;
+  const AREA={family:"Family",wholeness:"Wholeness",sales:"Sales",finance:"Finance (serves Family)",legacy:"Legacy (the Foundation)"};
+  lvl2.forEach(g=>{
+    const e=cur?goalStatusAt(g.id,cur.month):null; const st=e?e.status:"unknown";
+    h+=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div class="eyebrow">${esc(AREA[g.area]||g.area)} · priority ${esc(g.rank)}</div><div style="font-family:Georgia,serif;font-size:17px">${esc(g.title)}</div>${g.obit?`<div class="small" style="margin-top:4px;color:var(--amber)">Obituary: ${esc(g.obit)}</div>`:""}</div><div><span class="gs ${GST[st]||'flat'}">${esc(st)}</span></div></div>
+      <div style="margin:6px 0">${esc(g.text)}</div><div class="small muted"><b>Dec 31 test:</b> ${esc(g.success)}</div>
+      <div class="small" style="margin-top:6px">${tMark(g.tests.outcome)} outcome ${tMark(g.tests.measurable)} measurable ${tMark(g.tests.dated)} dated ${tMark(g.tests.controllable)} in your control · <span class="dim">${esc(g.source||"")}</span></div>
+      <div class="callout small" style="margin-top:8px">${esc(g.verdict)}</div>${e?`<div class="small" style="margin-top:6px"><b>${esc(shortLabel(cur.month))}:</b> ${esc(e.evidence)}</div>`:""}
+      ${(g.supports&&g.supports.length)?`<details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">${g.supports.length} supports</summary><table style="margin-top:6px"><thead><tr><th>Support</th><th>Kind</th><th>Target</th><th>${cur?esc(shortLabel(cur.month)):"Status"}</th></tr></thead><tbody>${g.supports.map(s=>{const se=cur?goalStatusAt(s.id,cur.month):null; const ss=se?se.status:(s.state==="done"?"done":"unknown"); return `<tr><td style="min-width:200px">${esc(s.text)}<div class="small dim">${esc(s.verdict||"")}</div>${se?`<div class="small muted">${esc(se.evidence)}</div>`:""}</td><td>${kindChip(s.kind)}</td><td class="small">${esc(s.target||"—")}<br><span class="dim">${esc(s.deadline||"")}</span></td><td><span class="gs ${GST[ss]||'flat'}">${esc(ss)}</span></td></tr>`;}).join("")}</tbody></table></details>`:""}</div>`;
+  });
+  if(D.goals_note) h+=`<div class="small dim">${esc(D.goals_note)}</div>`;
+  return h;
+}
+function mdHtml(src){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*([^*\s][^*]*?)\*/g,"<i>$1</i>");
+  let h="",para=[]; const flush=()=>{if(para.length){h+=`<p style="margin:6px 0">${inl(para.join(" "))}</p>`;para=[];}};
+  src.replace(/\r/g,"").split("\n").forEach(line=>{
+    let m;
+    if(!line.trim()){flush();return;}
+    if(/^---+\s*$/.test(line)){flush();h+="<hr style='border:0;border-top:1px solid var(--border);margin:12px 0'>";return;}
+    if((m=line.match(/^(#{1,4})\s+(.*)$/))){flush();const n=m[1].length;const sz=[0,20,17,15,13][n];h+=`<div style="font-family:Georgia,serif;font-size:${sz}px;color:${n<3?"var(--amber)":"var(--z200)"};margin:${n<3?16:10}px 0 4px;font-weight:700">${inl(m[2])}</div>`;return;}
+    if((m=line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/))){flush();const ind=Math.floor(m[1].length/2);h+=`<div style="margin:2px 0 2px ${14+ind*16}px;text-indent:-12px">• ${inl(m[3])}</div>`;return;}
+    para.push(line.trim());
+  }); flush(); return h;
+}
+function vPlan(){
+  const p=D.idp; if(!p) return `<div class="card muted">No plan stored in this archive yet.</div>`;
+  let h=`<div class="card" style="border-color:#f59e0b66"><div class="eyebrow">${esc(p.title)} · ${esc(p.version)} · written ${esc(p.written)} · last amended ${esc(p.last_amended)}</div><div style="font-family:Georgia,serif;font-size:18px">${esc(p.season)}</div><div style="margin-top:8px" class="muted">${esc(p.thesis)}</div></div>`;
+  if(p.standing) h+=`<div class="card"><div class="eyebrow">Where the plan stands · ${esc(p.standing.as_of)}</div><div>${esc(p.standing.summary)}</div><div class="small muted" style="margin-top:6px">${esc(p.standing.order)}</div>${p.standing.not_foreseen?`<div class="eyebrow" style="margin-top:10px">What the plan did not foresee</div>${list(p.standing.not_foreseen)}`:""}</div>`;
+  if(p.chapters&&p.chapters.length) h+=`<div class="card"><div class="eyebrow">The plan meets the year</div>${p.chapters.map(c=>`<div style="margin:10px 0;cursor:${byMonth[c.month]?"pointer":"default"}" ${byMonth[c.month]?`onclick="openMonth('${c.month}')"`:""}><div><span class="small dim">${esc(monthLabel(c.month))}</span> <b>${esc(c.title)}</b></div><div class="small muted">${esc(c.body)}</div></div>`).join("")}</div>`;
+  if(p.proposed&&p.proposed.length) h+=`<div class="card"><div class="eyebrow">Proposed amendments (not adopted)</div>${list(p.proposed)}<div class="small dim" style="margin-top:6px">${esc(p.how_to_amend||"")}</div></div>`;
+  if(p.amendments&&p.amendments.length) h+=`<div class="card"><div class="eyebrow">Amendment log</div>${p.amendments.map(a=>`<div style="margin:6px 0"><span class="small dim">${esc(a.date)} · ${esc(a.version)}</span><div class="small">${esc(a.change)}</div><div class="small dim">${esc(a.reason||"")}</div></div>`).join("")}</div>`;
+  h+=`<details class="card" ${state.idpOpen?"open":""} ontoggle="state.idpOpen=this.open"><summary class="eyebrow" style="cursor:pointer">The document</summary><div class="small" style="margin:8px 0;color:var(--yellow)">Private. This is the full plan, including family details that belong to the people in it. Do not share this file.</div><div style="line-height:1.55">${IDP_DOC?mdHtml(IDP_DOC):"<span class='dim'>No document stored.</span>"}</div></details>`;
+  return h;
+}
+
+function vObit(){
+  const o=D.obituary; if(!o) return `<div class="card muted">No obituary stored in this archive yet.</div>`;
+  const paras=(OBIT_DOC||"").split(/\n\s*\n/).filter(x=>x.trim());
+  const body=paras.map((x,i)=>{
+    let s=esc(x.trim()).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[[^\]]+\]/g,m=>`<mark style="background:#f59e0b33;color:inherit;border-radius:3px;padding:0 2px">${m}</mark>`);
+    const q=x.trim().startsWith('"');
+    return `<p style="margin:0 0 12px;${i===0?"font-size:20px;":""}${q?"font-style:italic;":""}">${s}</p>`;
+  }).join("");
+  let h=`<div class="card" style="border-color:#f59e0b66"><div class="eyebrow">${esc(o.title)} · ${esc(o.status)} · ${esc(o.version)} · started ${esc(o.started)} · last revised ${esc(o.last_revised)}</div><div class="small muted">${esc(o.note)}</div></div>`;
+  h+=`<div class="card"><div style="font-family:Georgia,serif;font-size:16px;line-height:1.6;max-width:640px">${OBIT_DOC?body:"<span class='dim'>No text stored.</span>"}</div><div class="small dim" style="margin-top:6px">Highlighted brackets are facts that cannot be known yet.</div></div>`;
+  if(o.fill_in&&o.fill_in.length) h+=`<div class="card"><div class="eyebrow">Still to fill in</div>${list(o.fill_in)}</div>`;
+  if(o.sources&&o.sources.length) h+=`<div class="card"><div class="eyebrow">Where the lines came from</div>${list(o.sources)}<div class="small dim" style="margin-top:6px">Left out: ${esc(o.left_out||"")}</div></div>`;
+  if(o.alternates&&o.alternates.length) h+=`<div class="card"><div class="eyebrow">Alternates</div>${list(o.alternates)}</div>`;
+  if(o.revisions&&o.revisions.length) h+=`<div class="card"><div class="eyebrow">Revision log</div>${o.revisions.map(r=>`<div style="margin:6px 0"><span class="small dim">${esc(r.date)} · ${esc(r.version)}</span><div class="small">${esc(r.change)}</div></div>`).join("")}</div>`;
+  if(o.open_question) h+=`<div class="callout"><span class="small dim">Question to carry</span><br>${esc(o.open_question)}</div>`;
+  return h;
+}
+
+function readingMonthCard(m){
+  const r=m.reading; if(!r) return "";
+  const li=(arr,label)=>arr&&arr.length?`<div class="small" style="margin:4px 0"><b>${label}</b>${arr.map(b=>`<div style="margin:2px 0 2px 8px">${esc(b.title)} <span class="dim">${esc(b.author||"")}</span> <span class="small dim">${esc(b.date||"")}${b.rating?` · ${esc(b.rating)}★`:""}</span>${b.note?`<div class="muted small">${esc(b.note)}</div>`:""}</div>`).join("")}</div>`:"";
+  const ad=r.added?`<div class="small" style="margin:4px 0"><b>Added to Goodreads</b> ${esc(r.added.want_to_read||0)} Want to Read, ${esc(r.added.read_undated||0)} Read (undated)${r.added.source?` · ${esc(r.added.source)}`:""}</div>`:"";
+  return `<div class="card"><div class="eyebrow">Reading this month (Goodreads and Audible)</div>${li(r.finished,"Finished")}${li(r.started,"Started")}${ad}${r.note?`<div class="small muted" style="margin-top:6px">${esc(r.note)}</div>`:""}</div>`;
+}
+function metricRows(m,prev){
+  const rows=visibleDefs.filter(d=>val(m,d.key)!==null).map(d=>{
+    const v=val(m,d.key), p=prev?val(prev,d.key):null, dl=(p!==null)?v-p:null;
+    const note=m.metric_notes&&m.metric_notes[d.key];
+    return `<tr><td>${esc(d.label)}${note?`<div class="dim small">${esc(note)}</div>`:""}</td><td class="n">${esc(fmt(d,v))}</td><td class="n ${tone(d,dl)}">${dl===null?"—":(dl>0?"+":"")+esc(fmt(d,dl))}</td></tr>`;
+  }).join("");
+  return rows?`<table><thead><tr><th>Metric</th><th class="n">This month</th><th class="n">vs prior month</th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="dim small">No metrics archived.</div>`;
+}
+function vMonth(){
+  if(!months.length) return `<div class="card muted">No months archived yet.</div>`;
+  if(!state.month||!byMonth[state.month]) state.month=months[months.length-1].month;
+  const idx=months.findIndex(m=>m.month===state.month), m=months[idx], prev=idx>0?months[idx-1]:null, next=months[idx+1];
+  let h=`<div class="nav"><button class="btn" ${prev?`onclick="openMonth('${prev.month}')"`:"disabled"}>‹ ${prev?esc(shortLabel(prev.month)):""}</button>
+    <select onchange="openMonth(this.value)">${months.map(x=>`<option value="${x.month}" ${x.month===m.month?"selected":""}>${esc(monthLabel(x.month))}</option>`).join("")}</select>
+    <button class="btn" ${next?`onclick="openMonth('${next.month}')"`:"disabled"}>${next?esc(shortLabel(next.month)):""} ›</button>
+    <span class="badge b-${m.status}">${STATUS_LABEL[m.status]||m.status}</span></div>`;
+  h+=`<div class="card"><div class="eyebrow">${esc(monthLabel(m.month))}${m.period?` · ${esc(m.period[0])} to ${esc(m.period[1])}`:""}</div>`;
+  h+=m.one_line?`<div style="font-family:Georgia,serif;font-size:18px">${esc(m.one_line)}</div>`:`<div class="dim">No one-line summary archived.</div>`;
+  if(m.completeness_note) h+=`<div class="small dim" style="margin-top:6px">${esc(m.completeness_note)}</div>`;
+  if(m.sources&&m.sources.length) h+=`<div class="small dim" style="margin-top:4px">Sources: ${m.sources.map(esc).join(" · ")}</div>`;
+  h+=`</div>`;
+  if(m.status!=="metrics_only"){
+    h+=`<div class="row"><div class="col card"><div class="eyebrow">What moved</div>${list(m.moved)}</div><div class="col card"><div class="eyebrow">What stalled</div>${list(m.stalled)}</div></div>`;
+    if(m.dominant_pattern) h+=`<div class="card"><div class="eyebrow">The dominant pattern</div>${esc(m.dominant_pattern)}</div>`;
+    const g=(m.energy_map&&m.energy_map.generative)||[], dp=(m.energy_map&&m.energy_map.depleted)||[];
+    if(g.length||dp.length) h+=`<div class="row"><div class="col card"><div class="eyebrow">Energy: generative</div>${list(g)}</div><div class="col card"><div class="eyebrow">Energy: depleted or absent</div>${list(dp)}</div></div>`;
+    if(m.drift) h+=`<div class="card"><div class="eyebrow">Drift check (Family, Wholeness, Sales)</div>${D.domains.map(d=>{const x=m.drift[d]||{status:"unknown",note:""};return `<div style="margin:6px 0"><b>${DOMAIN_LABEL[d]}</b> <span class="s-${x.status}">● ${esc(x.status)}</span><div class="small muted">${esc(x.note)}</div></div>`;}).join("")}</div>`;
+    if(m.open_questions&&m.open_questions.length) h+=`<div class="card"><div class="eyebrow">Open questions</div><ul class="plain">${m.open_questions.map(q=>`<li>${esc(q.text)} <span class="chip">${esc(q.status||"open")}</span>${q.resolved_in?`<span class="dim small"> resolved in ${esc(q.resolved_in)}</span>`:""}</li>`).join("")}</ul></div>`;
+    if(m.thing_worth_naming) h+=`<div class="card"><div class="eyebrow">The thing worth naming</div><div class="callout">${esc(m.thing_worth_naming)}</div></div>`;
+    if(m.carry_resolution) h+=`<div class="card"><div class="eyebrow">Question carried in from ${esc(m.carry_resolution.from?monthLabel(m.carry_resolution.from):"last month")}</div><div class="muted">${esc(m.carry_resolution.question)}</div><div style="margin-top:4px"><span class="chip">${esc(m.carry_resolution.status)}</span> <span class="small muted">${esc(m.carry_resolution.note||"")}</span></div></div>`;
+    if(m.question_to_carry) h+=`<div class="card"><div class="eyebrow">One question to carry</div><div style="font-family:Georgia,serif;font-size:16px">${esc(m.question_to_carry)}</div></div>`;
+    if(m.enrichment&&m.enrichment.length) h+=`<div class="card"><div class="eyebrow">Enrichment (connected sources)</div>${list(m.enrichment)}</div>`;
+    if(m.project_cards&&m.project_cards.length) h+=`<div class="card"><div class="eyebrow">Project summary cards</div>${m.project_cards.map(c=>`<div style="margin:6px 0"><b>${esc(c.project)}</b> <span class="chip">${esc(c.domain||"")}</span><div class="small muted">${esc(c.summary)}</div></div>`).join("")}</div>`;
+  }
+  h+=goalsAuditCard(m);
+  h+=readingMonthCard(m);
+  h+=writingCard(m);
+  h+=`<div class="card"><div class="eyebrow">Metrics</div>${metricRows(m,prev)}</div>`;
+  if(m.themes&&m.themes.length) h+=`<div class="card"><div class="eyebrow">Themes</div>${m.themes.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>`;
+  if(m.caveats&&m.caveats.length) h+=`<div class="card"><div class="eyebrow">Caveats</div>${list(m.caveats)}</div>`;
+  return h;
+}
+function readingCard(){
+  const r=D.reading; if(!r||!r.snapshots||!r.snapshots.length) return "";
+  const v=x=>x===null||x===undefined?"—":esc(x);
+  const last=r.snapshots[r.snapshots.length-1];
+  return `<div class="card" style="margin-top:12px"><div class="eyebrow">Reading (Goodreads snapshots)</div><table><thead><tr><th>Date</th><th class="n">Read</th><th class="n">To-read</th><th class="n">Reading</th><th class="n">DNF</th><th>Source</th></tr></thead><tbody>${r.snapshots.map(s=>`<tr><td class="small">${esc(s.date)}</td><td class="n">${v(s.read)}</td><td class="n">${v(s.to_read)}</td><td class="n">${v(s.currently_reading)}</td><td class="n">${v(s.did_not_finish)}</td><td class="small dim">${esc(s.source)}</td></tr>`).join("")}</tbody></table>${last.note?`<div class="small muted" style="margin-top:6px">${esc(last.note)}</div>`:""}${last.current_title?`<div class="small muted" style="margin-top:6px">In progress: ${esc(last.current_title)}, since ${esc(last.current_started||"?")}. ${esc(last.highlights||"")}.</div>`:""}<div class="small dim" style="margin-top:4px">${esc(r.note||"")}</div></div>`;
+}
+function vThreads(){
+  if(!months.length) return `<div class="card muted">No data yet.</div>`;
+  const withData=visibleDefs.filter(d=>months.some(m=>val(m,d.key)!==null));
+  if(!state.metric||!defs[state.metric]) state.metric=(withData[0]||visibleDefs[0]).key;
+  const d=defs[state.metric];
+  const rows=months.filter(m=>val(m,d.key)!==null).map(m=>`<tr><td>${esc(monthLabel(m.month))}</td><td class="n">${esc(fmt(d,val(m,d.key)))}</td><td class="dim small">${esc((m.metric_notes&&m.metric_notes[d.key])||"")}</td></tr>`).join("");
+  return `<div class="card"><div class="nav"><select onchange="state.metric=this.value;render()">${withData.map(x=>`<option value="${x.key}" ${x.key===state.metric?"selected":""}>${esc(x.label)}</option>`).join("")}</select>
+    <span class="small dim">${DOMAIN_LABEL[d.domain]||d.domain} · ${d.better==="none"?"no good/bad direction":(d.better==="higher"?"higher is better":"lower is better")}</span></div>
+    ${lineChart(d.key,months)}${d.note?`<div class="small dim">${esc(d.note)}</div>`:""}
+    <table style="margin-top:8px"><thead><tr><th>Month</th><th class="n">Value</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${readingCard()}
+    <div class="eyebrow" style="margin-top:8px">All threads</div><div class="grid">${withData.map(x=>spark(x.key,months)).join("")}</div>`;
+}
+function yearData(y){
+  const list=months.filter(m=>m.month.startsWith(y));
+  const reviewed=list.filter(m=>m.status!=="metrics_only");
+  const dstat={}; D.domains.forEach(d=>dstat[d]={honored:0,mixed:0,drifted:0,stalled:0,unknown:0});
+  reviewed.forEach(m=>D.domains.forEach(d=>{const s=(m.drift&&m.drift[d]&&m.drift[d].status)||"unknown"; dstat[d][s]=(dstat[d][s]||0)+1;}));
+  const themes={}; reviewed.forEach(m=>(m.themes||[]).forEach(t=>themes[t]=(themes[t]||0)+1));
+  const topThemes=Object.entries(themes).sort((a,b)=>b[1]-a[1]);
+  const mm=visibleDefs.map(d=>{const pts=list.map(m=>({k:m.month,v:val(m,d.key)})).filter(p=>p.v!==null); return pts.length>=2?{d,first:pts[0],last:pts[pts.length-1],n:pts.length}:null;}).filter(Boolean);
+  const qs=[]; reviewed.forEach(m=>(m.open_questions||[]).forEach(q=>qs.push({m:m.month,...q})));
+  return {y,list,reviewed,dstat,topThemes,mm,qs};
+}
+function yearText(Y){
+  let t=`YEAR IN REVIEW DIGEST ${Y.y}\nMonths archived: ${Y.list.length} (${Y.reviewed.length} with narrative)\n\nARC (one line per month)\n`;
+  Y.reviewed.forEach(m=>{t+=`- ${monthLabel(m.month)}: ${m.one_line||"(no one-line archived)"}\n`;});
+  t+=`\nTHINGS WORTH NAMING\n`; Y.reviewed.forEach(m=>{if(m.thing_worth_naming) t+=`- ${monthLabel(m.month)}: ${m.thing_worth_naming}\n`;});
+  t+=`\nQUESTIONS CARRIED\n`; Y.reviewed.forEach(m=>{if(m.question_to_carry) t+=`- ${monthLabel(m.month)}: ${m.question_to_carry}${(byMonth[nextKey(m.month)]&&byMonth[nextKey(m.month)].carry_resolution)?" ["+byMonth[nextKey(m.month)].carry_resolution.status+"]":""}\n`;});
+  t+=`\nTHREADS (first to last)\n`; Y.mm.forEach(x=>{t+=`- ${x.d.label}: ${fmt(x.d,x.first.v)} (${x.first.k}) to ${fmt(x.d,x.last.v)} (${x.last.k})\n`;});
+  t+=`\nTHEMES\n`+Y.topThemes.map(([k,c])=>`- ${k}: ${c} month(s)`).join("\n")+"\n";
+  return t;
+}
+function nextKey(k){let [y,m]=k.split("-").map(Number); m++; if(m>12){m=1;y++;} return `${y}-${String(m).padStart(2,"0")}`;}
+function copyText(id){const el=document.getElementById(id); const t=el.dataset.t; if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{el.textContent="Copied";});} else {const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");el.textContent="Copied";}catch(e){el.textContent="Copy failed";}document.body.removeChild(ta);}}
+function vYear(){
+  const years=allYears();
+  if(!years.length) return `<div class="card muted">No data yet.</div>`;
+  if(!state.year||!years.includes(state.year)) state.year=years[years.length-1];
+  const Y=yearData(state.year);
+  const txt=yearText(Y);
+  let h=`<div class="nav"><select onchange="state.year=this.value;render()">${years.map(y=>`<option ${y===state.year?"selected":""}>${y}</option>`).join("")}</select>
+    <button class="btn" id="copybtn" data-t="${esc(txt).replace(/"/g,"&quot;")}" onclick="copyText('copybtn')">Copy year digest</button>
+    <span class="small dim">${Y.list.length} months archived · ${Y.reviewed.length} with narrative${(Y.list.length&&Y.reviewed.length<12)?" · the year is incomplete, so read this as a partial year":""}</span></div>`;
+  const yr=yearReviews[state.year];
+  if(yr) h+=`<div class="card"><div class="eyebrow">Year in Review ${esc(yr.year)}${yr.generated?` · written ${esc(yr.generated)}`:""}${yr.source?` · ${esc(yr.source)}`:""}</div><div style="font-family:Georgia,serif;font-size:18px">${esc(yr.one_line)}</div>${yr.coverage?`<div class="small dim" style="margin-top:4px">${esc(yr.coverage)}</div>`:""}${yr.thing_worth_naming?`<div class="callout" style="margin-top:8px">${esc(yr.thing_worth_naming)}</div>`:""}${yr.question?`<div class="small muted">Question for the next year: ${esc(yr.question)}</div>`:""}${yr.url?`<div class="small" style="margin-top:4px"><a href="${esc(yr.url)}" target="_blank" rel="noopener" style="color:var(--amber)">Read the post</a></div>`:""}</div>`;
+  const am=annual[state.year];
+  if(am) h+=`<div class="card"><div class="eyebrow">Annual scorecard ${esc(state.year)}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${Object.keys(am).filter(k=>defs[k]).map(k=>`<div style="flex:1 1 130px;background:#111113;border:1px solid var(--border);border-radius:6px;padding:8px 10px"><div class="small muted" style="text-transform:uppercase;font-size:10px">${esc(defs[k].label)}</div><div style="font-size:18px;font-family:Georgia,serif">${esc(fmt(defs[k],am[k]))}</div></div>`).join("")}</div></div>`;
+  if(!Y.list.length) h+=`<div class="card small muted">No monthly reviews are archived for ${esc(state.year)}. What you see here comes from your own year-end writing and the annual scorecard.</div>`;
+  h+=`<div class="card"><div class="eyebrow">Arc</div>${Y.list.map(m=>`<div style="margin:5px 0;cursor:pointer" onclick="openMonth('${m.month}')"><b>${esc(MONTH_NAMES[+m.month.slice(5)-1].slice(0,3))}</b> ${domainDots(m)} <span class="${m.one_line?"muted":"dim"} small">${esc(m.one_line||(m.status==="metrics_only"?"Metrics only":"No narrative archived"))}</span></div>`).join("")}</div>`;
+  h+=`<div class="card"><div class="eyebrow">Drift by domain (months with narrative)</div><table><thead><tr><th>Domain</th><th class="n">Honored</th><th class="n">Mixed</th><th class="n">Drifted</th><th class="n">Stalled</th><th class="n">Unknown</th></tr></thead><tbody>${D.domains.map(d=>`<tr><td>${DOMAIN_LABEL[d]}</td>${["honored","mixed","drifted","stalled","unknown"].map(s=>`<td class="n s-${s}">${Y.dstat[d][s]||0}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const maxT=Math.max(1,...Y.topThemes.map(t=>t[1]));
+  h+=`<div class="card"><div class="eyebrow">What kept coming back (theme frequency)</div>${Y.topThemes.length?Y.topThemes.map(([k,c])=>`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><div style="width:150px" class="small">${esc(k)}</div><div class="bar" style="width:${Math.round(260*c/maxT)}px"></div><div class="small dim">${c}</div></div>`).join(""):`<div class="dim small">No themes archived.</div>`}</div>`;
+  h+=`<div class="card"><div class="eyebrow">Threads, first to last in ${esc(Y.y)}</div><table><thead><tr><th>Metric</th><th class="n">First</th><th class="n">Last</th><th class="n">Change</th></tr></thead><tbody>${Y.mm.map(x=>{const dl=x.last.v-x.first.v;return `<tr><td>${esc(x.d.label)}<div class="dim small">${esc(x.first.k)} to ${esc(x.last.k)} · ${x.n} pts</div></td><td class="n">${esc(fmt(x.d,x.first.v))}</td><td class="n">${esc(fmt(x.d,x.last.v))}</td><td class="n ${tone(x.d,dl)}">${(dl>0?"+":"")+esc(fmt(x.d,dl))}</td></tr>`;}).join("")}</tbody></table></div>`;
+  const gm=Y.list.filter(m=>m.goals_audit);
+  if(gm.length){const qs=gm.flatMap(m=>m.goals_audit.questions||[]); const ans=qs.filter(q=>q.answer).length;
+    h+=`<div class="card"><div class="eyebrow">Goals and hard questions in ${esc(state.year)}</div><div class="small muted">${qs.length} questions asked, ${ans} answered, ${qs.length-ans} still open. Goals audited in ${gm.length} month${gm.length>1?"s":""}.</div>${Object.keys(CAT).map(c=>`<div class="small" style="margin-top:4px"><b>${CAT[c]}</b>: ${qs.filter(q=>q.category===c).length} asked, ${qs.filter(q=>q.category===c&&q.answer).length} answered</div>`).join("")}</div>`;}
+  const named=Y.reviewed.filter(m=>m.thing_worth_naming);
+  h+=`<div class="card"><div class="eyebrow">Things worth naming, in order</div>${named.length?named.map(m=>`<div class="callout"><span class="small dim">${esc(monthLabel(m.month))}</span><br>${esc(m.thing_worth_naming)}</div>`).join(""):`<div class="dim small">None archived.</div>`}</div>`;
+  const carried=Y.reviewed.filter(m=>m.question_to_carry);
+  h+=`<div class="card"><div class="eyebrow">Questions carried, and what happened to them</div>${carried.length?`<table><thead><tr><th>Month</th><th>Question</th><th>Next month's answer</th></tr></thead><tbody>${carried.map(m=>{const nx=byMonth[nextKey(m.month)];const r=nx&&nx.carry_resolution;return `<tr><td>${esc(shortLabel(m.month))}</td><td>${esc(m.question_to_carry)}</td><td>${r?`<span class="chip">${esc(r.status)}</span> <span class="small muted">${esc(r.note||"")}</span>`:`<span class="dim small">not yet reviewed</span>`}</td></tr>`;}).join("")}</tbody></table>`:`<div class="dim small">None archived.</div>`}</div>`;
+  const open=Y.qs.filter(q=>(q.status||"open")==="open");
+  h+=`<div class="card"><div class="eyebrow">Open questions still open (${open.length} of ${Y.qs.length})</div>${open.length?`<ul class="plain">${open.map(q=>`<li>${esc(q.text)} <span class="dim small">(${esc(shortLabel(q.m))})</span></li>`).join("")}</ul>`:`<div class="dim small">None.</div>`}</div>`;
+  return h;
+}
+function vDecade(){
+  const years=allYears();
+  if(!years.length) return `<div class="card muted">No data yet.</div>`;
+  const decades=[...new Set(years.map(y=>y.slice(0,3)+"0"))];
+  let h=`<div class="card small muted">${years.length} year${years.length>1?"s":""} archived (${years[0]} to ${years[years.length-1]}). ${years.length<2?"A decade view needs more than one year, so this is a placeholder that will fill in as years accumulate.":""} Months with narrative: ${months.filter(m=>m.status!=="metrics_only").length} of ${months.length}.</div>`;
+  decades.forEach(dc=>{
+    const ys=years.filter(y=>y.startsWith(dc.slice(0,3)));
+    h+=`<div class="card"><div class="eyebrow">${dc}s</div><table><thead><tr><th>Year</th><th class="n">Months</th><th class="n">With narrative</th><th>Drift (F / W / S)</th><th>Top themes</th></tr></thead><tbody>`;
+    ys.forEach(y=>{
+      const Y=yearData(y);
+      const worst=d=>{const s=Y.dstat[d];const t=["honored","mixed","drifted","stalled"].map(k=>[k,s[k]||0]).sort((a,b)=>b[1]-a[1])[0]; return t[1]?`<span class="s-${t[0]}">${t[0]}</span>`:`<span class="s-unknown">—</span>`;};
+      h+=`<tr style="cursor:pointer" onclick="state.year='${y}';setTab(5)"><td><b>${y}</b></td><td class="n">${Y.list.length}</td><td class="n">${Y.reviewed.length}</td><td class="small">${D.domains.map(worst).join(" / ")}</td><td class="small">${Y.topThemes.slice(0,3).map(t=>`<span class="chip">${esc(t[0])}</span>`).join("")}</td></tr>`;
+    });
+    h+=`</tbody></table>${ys.filter(y=>yearReviews[y]).map(y=>`<div class="callout"><span class="small dim">${y}</span><br>${esc(yearReviews[y].one_line)}</div>`).join("")}<div class="small dim" style="margin-top:6px">Drift column shows the most common status across reviewed months. Click a year to open it.</div></div>`;
+  });
+  const akeys=[...new Set(years.flatMap(y=>Object.keys(annual[y]||{})))].filter(k=>defs[k]);
+  if(akeys.length) h+=`<div class="card"><div class="eyebrow">Annual scorecard</div><div style="overflow-x:auto"><table><thead><tr><th>Year</th>${akeys.map(k=>`<th class="n">${esc(defs[k].label)}</th>`).join("")}</tr></thead><tbody>${years.filter(y=>annual[y]).map(y=>`<tr style="cursor:pointer" onclick="state.year='${y}';setTab(5)"><td><b>${y}</b></td>${akeys.map(k=>`<td class="n">${annual[y][k]===undefined?"—":esc(fmt(defs[k],annual[y][k]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="small dim" style="margin-top:6px">${esc(D.annual_note||"")}</div></div>`;
+  const keyMetrics=visibleDefs.filter(d=>months.filter(m=>val(m,d.key)!==null).length>=2).slice(0,16);
+  h+=`<div class="card"><div class="eyebrow">Threads across the archive</div><div class="grid">${keyMetrics.map(d=>spark(d.key,months)).join("")}</div></div>`;
+  return h;
+}
+
+function render(){
+  document.getElementById("stamp").textContent = months.length
+    ? `${months.length} months archived (${months[0].month} to ${months[months.length-1].month}) · ${months.filter(m=>m.status==="full").length} full, ${months.filter(m=>m.status==="partial").length} partial, ${months.filter(m=>m.status==="metrics_only").length} metrics only · updated ${D.last_updated||""}`
+    : "Nothing archived yet";
+  document.getElementById("tabs").innerHTML = TABS.map((t,i)=>`<button class="${state.tab===i?"on":""}" onclick="setTab(${i})">${t}</button>`).join("");
+  const v=[vTimeline,vMonth,vThreads,vGoals,vPlan,vYear,vDecade,vObit][state.tab];
+  document.getElementById("view").innerHTML = v();
+}
+render();
+</script>
+</body>
+</html>
