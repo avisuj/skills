@@ -1,6 +1,6 @@
 # Artifact Specifications
 
-These define the structure each artifact must keep when regenerated. Data comes from the skill's `data/` files; structure comes from here. If the user asks for structural changes, apply them, update this spec in the same repackage, and follow the new structure going forward.
+These define the structure each artifact must keep when regenerated. Data comes from the skill's YouSpot store (assembled into `data/` files for a run); structure comes from here. The live pages render these views from the store; a file is built only on request. If the user asks for structural changes, apply them, update this spec in the same repackage, and follow the new structure going forward.
 
 ---
 
