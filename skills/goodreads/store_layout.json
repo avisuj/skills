@@ -1,0 +1,98 @@
+{
+ "files": [
+  {
+   "file": "data/profile.md",
+   "fmt": "text",
+   "key": "profile"
+  },
+  {
+   "file": "data/library.csv",
+   "fmt": "csv",
+   "key": "library",
+   "group": "shelf",
+   "group_order": [
+    "currently-reading",
+    "did-not-finish",
+    "read",
+    "to-read",
+    "pending-add",
+    "check"
+   ]
+  },
+  {
+   "file": "data/audible.csv",
+   "fmt": "csv",
+   "key": "audible",
+   "group": "status"
+  },
+  {
+   "file": "data/library_state.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "state",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/audible_overrides.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "audible-overrides",
+     "rest": true
+    }
+   ]
+  }
+ ],
+ "operations": {
+  "question": {
+   "read": [
+    "profile",
+    "state",
+    "library/"
+   ],
+   "write": []
+  },
+  "refresh": {
+   "read": [
+    "profile",
+    "state",
+    "library/"
+   ],
+   "write": [
+    "state",
+    "library/"
+   ]
+  },
+  "audible": {
+   "read": [
+    "profile",
+    "state",
+    "library/",
+    "audible/",
+    "audible-overrides"
+   ],
+   "write": [
+    "state",
+    "library/",
+    "audible/",
+    "audible-overrides"
+   ]
+  },
+  "slots": {
+   "read": [
+    "profile",
+    "state",
+    "library/currently-reading",
+    "library/to-read",
+    "library/read"
+   ],
+   "write": []
+  }
+ },
+ "skill": "goodreads"
+}
