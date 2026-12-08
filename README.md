@@ -51,6 +51,8 @@ Each skill has a page that reads its data from YouSpot every time it opens, usin
 | [Examen Journal](https://claude.ai/artifact/7LcF4w31JgRYqdnMivPnou) | weekly-checkin | `Friday Examen` brain notes |
 | [Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) | account-play-researcher, capability-lattice, territory-assignment | `Account Plays`, `Capability Lattice`, `Territory Assignment` notes; `shared/quisitive-plays` |
 
+[DASHBOARDS.md](DASHBOARDS.md) lists the required dashboards and gives each one's design, so any of them can be rebuilt.
+
 A skill no longer builds its own artifact after a run: once its store is saved, its page shows the new data the next time it opens. When a template changes, rebuild and republish its page.
 
 ## Rebuild and install
