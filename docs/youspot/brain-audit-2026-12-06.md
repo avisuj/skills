@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-06 (evening, America/Chicago)
 **Method:** Read-only pass through the YouSpot MCP: `audit_brain`, `list_graph_objects`, `query_graph_objects` (every `skill-store/` record, both pages), `get_connections_summary`, the full agent list, four `search_graph_objects` probes, two `get_graph_object` reads, and one `find_paths` check. No records were changed.
-**Companion document:** [`youspot-storage-contract.md`](youspot-storage-contract.md) sets out the rules this audit motivates.
+**Companion document:** [`storage-contract.md`](storage-contract.md) sets out the rules this audit motivates.
 
 Latency was not timed. The MCP does not expose wall-clock time, so latency is measured by two proxies: **tool calls needed for a task** and **bytes returned per call**. Responses over roughly 50 KB were spilled to a file by the client instead of reaching the agent's context. That is a practical ceiling.
 

@@ -23,7 +23,7 @@ Load YouSpot with ToolSearch "YouSpot graph object" if its tools are deferred.
 | `Capability Lattice: <Company> YYYY-MM-DD` | capability-lattice |
 | `Territory Assignment YYYY-MM-DD` | account-territory-assignment-skill |
 | `skill-store/<skill>/…` | store notes: data, owned by `<skill>` (STORAGE.md) |
-| `skill-store/shared/…` | shared store notes; the repo README names each one's maintainer |
+| `skill-store/shared/…` | shared store notes; `skills/shared/README.md` says what each holds and who maintains it |
 
 ## Live pages
 

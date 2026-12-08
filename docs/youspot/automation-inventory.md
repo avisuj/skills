@@ -1,6 +1,6 @@
 # YouSpot automation inventory and operating guide
 
-This guide documents a December 2026 review of a personal YouSpot workspace. Times are Central. The [knowledge graph and retrieval standard](youspot-knowledge-graph-retrieval-standard.md) defines the evidence and identity rules. This guide records which automation owns each job.
+This guide documents a December 2026 review of a personal YouSpot workspace. Times are Central. The [knowledge graph and retrieval standard](knowledge-graph-retrieval-standard.md) defines the evidence and identity rules. This guide records which automation owns each job.
 
 ## Active automations
 

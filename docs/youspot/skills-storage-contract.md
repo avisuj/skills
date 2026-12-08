@@ -1,6 +1,6 @@
 # YouSpot skills storage contract
 
-This contract keeps persistent skill state usable and keeps it out of ordinary Brain answers. It complements the [retrieval standard](youspot-knowledge-graph-retrieval-standard.md) and the [automation operating guide](youspot-automation-inventory.md).
+This contract keeps persistent skill state usable and keeps it out of ordinary Brain answers. It complements the [retrieval standard](knowledge-graph-retrieval-standard.md) and the [automation operating guide](automation-inventory.md).
 
 ## Addressing and ownership
 

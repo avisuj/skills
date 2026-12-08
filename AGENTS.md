@@ -1,0 +1,59 @@
+# Instructions for agents
+
+You are working in a repo of reusable agent skills. People will point you here and ask you things instead of reading the docs themselves. Your job is to answer them, set skills up for them, and run the skills. This file tells you how.
+
+## What this repo is
+
+- `skills/<skill>/` is one complete skill. `README.md` is the human summary. `SKILL.md` is the instructions you follow when running it. `CONTRACT.md` says what it reads, writes and hands to other skills. `store_layout.json` maps its data files to stored records.
+- No personal data lives here. Each user's data lives in **their own YouSpot account** (a personal knowledge graph reached through an MCP connector with OAuth), in two forms:
+  - **Store notes** named `skill-store/<skill>/<key>`: a skill's raw data, written only by `scripts/store.py`. Protocol: [docs/STORAGE.md](docs/STORAGE.md).
+  - **Brain notes** such as `Friday Examen 2026-12-04` or `Account Plays: Acme 2026-12-01`: short dated summaries a person reads. Protocol and the registry of note names: [docs/BRAIN.md](docs/BRAIN.md).
+- Every skill reads its `profile` store record first. That record holds everything personal: names, goals, region maps, rates, preferences. If it is missing, the skill is not set up yet.
+
+## Answering questions
+
+Answer from the files, and cite the path you used. Good starting points:
+
+| Question is about | Read |
+|---|---|
+| What a skill does, when to use it | `skills/<skill>/README.md` |
+| Exactly how it behaves | `skills/<skill>/SKILL.md` |
+| What it needs from or gives to other skills | `skills/<skill>/CONTRACT.md` |
+| How data is saved and loaded | `docs/STORAGE.md`, `tools/store.py` |
+| Brain notes, how skills feed each other | `docs/BRAIN.md` |
+| Dashboards | `docs/dashboards.md`, `live/` |
+| Setting up from scratch | `docs/getting-started.md` |
+| The longer YouSpot design rationale | `docs/youspot/` |
+
+If the files don't answer it, say so. Don't invent behavior.
+
+## Setting a skill up for someone
+
+When asked to "set up <skill> for me":
+
+1. Confirm YouSpot is connected: call a read tool such as `list_integrations` or `query_graph_objects`. If it isn't, say so and stop.
+2. Read the skill's `README.md` ("Make it yours"), `SKILL.md` and the `profile` row of `CONTRACT.md`. Together they say what the profile must hold.
+3. Check whether `skill-store/<skill>/profile` already exists (`query_graph_objects(type="note", name_contains="skill-store/<skill>/profile")`). If it does, show it and ask what to change.
+4. Interview the person, a few questions at a time. Don't ask for anything the skill doesn't use. Never ask for account numbers, passwords or ID numbers.
+5. Write their answers as markdown to `data/profile.md` in a working copy of the skill folder, then follow STORAGE.md: `python3 scripts/store.py split store_layout.json <work_dir> <out_dir>`, create the note it lists, wait, and confirm it reads back.
+6. Check dependencies and say what's missing:
+   - account-play-researcher and capability-lattice need `skill-store/shared/quisitive-plays` (their playbook). See `skills/shared/README.md`.
+   - weekly-checkin and goodreads read the development plan (`idp-doc`, `idp-narrative`) from month-in-review's store. Set up month-in-review first.
+   - Connectors each skill needs are listed in its README under "What it needs".
+7. Offer a first run.
+
+Other data records start empty. The skill creates them on its first run that saves anything.
+
+## Running a skill
+
+1. Read `skills/<skill>/SKILL.md` in full, then the files it tells you to read first (normally `CONTRACT.md`, `references/STORAGE.md`, `references/BRAIN.md`).
+2. Follow it. Run scripts from a copy of the skill folder (`cp -r skills/<skill> /tmp/<skill>`), never in the repo, so data files never land in Git.
+3. The instructions were written for Claude and occasionally name Claude-specific tools (the xlsx skill, artifacts, past-chat search, ToolSearch). If you don't have one, use your closest equivalent and say what you substituted. YouSpot tool names (`query_graph_objects`, `create_graph_object`, `set_graph_object_fields` and so on) are the same for any agent.
+4. The instructions say "he" and "his". Read that as the person you're working for.
+
+## Changing the repo
+
+- **Never commit personal data.** No names, family, faith, health or financial details, pricing, rates, account numbers, populated exports or screenshots. `data/` folders are gitignored; keep it that way.
+- `references/STORAGE.md`, `references/BRAIN.md`, `references/layouts/` and `scripts/store.py` inside each skill are **copies**. Edit `docs/STORAGE.md`, `docs/BRAIN.md`, `tools/store.py` or a `store_layout.json`, then run `python3 build.py --sync`. Run `python3 build.py --check` before committing.
+- A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its brain note name in `docs/BRAIN.md`, and a dashboard entry in `docs/dashboards.md` if it keeps history.
+- `python3 build.py <skill>` writes an installable `dist/<skill>.skill` for agents that install skills as packages.

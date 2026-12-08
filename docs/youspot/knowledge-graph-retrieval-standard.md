@@ -1,7 +1,7 @@
 # YouSpot graph: in-system retrieval and maintenance standard
 
 **Status:** Documentation-only proposal for review. It does not modify Brain objects, platform configuration, or agent data.  
-**Basis:** December 2026 read-only feasibility review and the existing [Brain audit](youspot-brain-audit-2026-12-06.md).  
+**Basis:** December 2026 read-only feasibility review and the existing [Brain audit](brain-audit-2026-12-06.md).  
 **Constraint:** Work within the currently available YouSpot tools and object model. Do not treat this document as a feature request or a platform-change specification.
 
 ## Purpose
@@ -50,7 +50,7 @@ Use relationship names already established in the graph, including `same_as`, `w
 
 ## Skill-store preservation
 
-The [storage contract](youspot-storage-contract.md) remains authoritative for operational state. In particular:
+The [storage contract](storage-contract.md) remains authoritative for operational state. In particular:
 
 - Use exact keys or known object IDs; do not infer state from a free-text snippet.
 - Preserve existing names, versions, parts, manifests, readers, writers, and compatibility conventions.

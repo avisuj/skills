@@ -3,8 +3,8 @@
 **Version:** 2 (`ss:2`). It supersedes the unwritten `ss:1` convention that the skill-store migration used on 2026-12-06.
 **Status:** Draft for review. Nothing in YouSpot has been changed to match it yet.
 **Applies to:** every custom skill and every YouSpot agent that reads from or writes to Avi's YouSpot Brain.
-**Evidence:** [`youspot-brain-audit-2026-12-06.md`](youspot-brain-audit-2026-12-06.md). Section references below, such as "Audit §3", point there.
-**Related:** [`youspot-knowledge-graph-retrieval-standard.md`](youspot-knowledge-graph-retrieval-standard.md) (target graph model) and [`youspot-automation-inventory.md`](youspot-automation-inventory.md) (agents and schedules).
+**Evidence:** [`brain-audit-2026-12-06.md`](brain-audit-2026-12-06.md). Section references below, such as "Audit §3", point there.
+**Related:** [`knowledge-graph-retrieval-standard.md`](knowledge-graph-retrieval-standard.md) (target graph model) and [`automation-inventory.md`](automation-inventory.md) (agents and schedules).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used in the RFC 2119 sense.
 

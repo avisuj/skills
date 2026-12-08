@@ -2,12 +2,12 @@
 """Build installable .skill packages from this repo.
 
 usage: python3 build.py [skill ...]          sync shared pieces into each skill folder, then build dist/<skill>.skill
-       python3 build.py --sync [skill ...]   sync only (run after editing STORAGE.md, BRAIN.md, tools/store.py or any store_layout.json)
+       python3 build.py --sync [skill ...]   sync only (run after editing docs/STORAGE.md, docs/BRAIN.md, tools/store.py or any store_layout.json)
        python3 build.py --check              fail if any skill folder is out of sync
 (no names = every skill under skills/)
 
 Each skill folder under skills/ is the complete package, exactly as installed. The shared
-pieces are edited once at the repo root and copied into every folder by --sync:
+pieces are edited once under docs/ and tools/ and copied into every folder by --sync:
   references/STORAGE.md, references/BRAIN.md   the shared protocols
   references/layouts/<skill>.json              every skill's store layout (for read-only sibling reads)
   scripts/store.py                             the store tool
@@ -25,8 +25,8 @@ layouts = {d: os.path.join(SK, d, 'store_layout.json') for d in os.listdir(SK) i
 
 def shared_files(name):
     """(source, destination-inside-skill-folder) for every shared piece a package carries."""
-    yield os.path.join(ROOT, 'STORAGE.md'), 'references/STORAGE.md'
-    yield os.path.join(ROOT, 'BRAIN.md'), 'references/BRAIN.md'
+    yield os.path.join(ROOT, 'docs', 'STORAGE.md'), 'references/STORAGE.md'
+    yield os.path.join(ROOT, 'docs', 'BRAIN.md'), 'references/BRAIN.md'
     yield os.path.join(ROOT, 'tools', 'store.py'), 'scripts/store.py'
     for other, lp in sorted(layouts.items()):
         yield lp, f'references/layouts/{other}.json'
