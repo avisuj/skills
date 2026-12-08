@@ -1,0 +1,121 @@
+{
+ "files": [
+  {
+   "file": "data/profile.md",
+   "fmt": "text",
+   "key": "profile"
+  },
+  {
+   "file": "data/reviews.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "month/{month}",
+     "path": "months",
+     "each": "month"
+    },
+    {
+     "key": "goals/{id}",
+     "path": "goals",
+     "each": "id"
+    },
+    {
+     "key": "idp-narrative",
+     "path": "idp"
+    },
+    {
+     "key": "metric-defs",
+     "path": "metric_defs"
+    },
+    {
+     "key": "year-reviews",
+     "path": "year_reviews"
+    },
+    {
+     "key": "archive",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/idp.md",
+   "fmt": "text",
+   "key": "idp-doc"
+  },
+  {
+   "file": "data/obituary.md",
+   "fmt": "text",
+   "key": "obituary-doc"
+  }
+ ],
+ "operations": {
+  "review": {
+   "read": [
+    "profile",
+    "archive",
+    "metric-defs",
+    "goals/",
+    "idp-narrative",
+    "idp-doc",
+    "month/<the three latest months>"
+   ],
+   "write": [
+    "archive",
+    "month/<this month>",
+    "goals/",
+    "idp-narrative"
+   ]
+  },
+  "year": {
+   "read": [
+    "profile",
+    "archive",
+    "metric-defs",
+    "goals/",
+    "idp-narrative",
+    "year-reviews",
+    "month/<YYYY>"
+   ],
+   "write": [
+    "year-reviews",
+    "archive"
+   ]
+  },
+  "amend-idp": {
+   "read": [
+    "idp-narrative",
+    "idp-doc"
+   ],
+   "write": [
+    "idp-narrative",
+    "idp-doc"
+   ]
+  },
+  "obituary": {
+   "read": [
+    "archive",
+    "obituary-doc"
+   ],
+   "write": [
+    "archive",
+    "obituary-doc"
+   ]
+  },
+  "artifact": {
+   "read": [
+    "profile",
+    "archive",
+    "metric-defs",
+    "goals/",
+    "idp-narrative",
+    "year-reviews",
+    "month/",
+    "idp-doc",
+    "obituary-doc"
+   ],
+   "write": []
+  }
+ },
+ "skill": "month-in-review"
+}

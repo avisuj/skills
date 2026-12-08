@@ -48,3 +48,4 @@ Invariants: never drop a `perf.years` column or a goal; decisions in `notes` sta
 | Reads at start | The newest `Wealth Ledger Update` note: what changed last time, and which inputs it flagged as stale (ask for those first) |
 | Publishes | `Wealth Ledger Update: YYYY-MM-DD` on every run that changed data, after the store write succeeds. Skip typo or cosmetic fixes |
 | Body | 150–250 words, numbers first. Open with "Net worth is $X, down/up $Y since <date>." (month-in-review lifts that line). Then sources and their as-of dates; what drove the change; goal status changes; rollover outlook; forecast results if rerun; stale or unverified inputs |
+| Privacy | Totals, changes, sources and goal status. No account or card numbers and no per-account identifiers. This skill sets these limits; `brain.py lint` shows them before every publish |

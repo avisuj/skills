@@ -33,7 +33,7 @@ Layout: `store_layout.json`. Records live at `skill-store/goodreads/<key>`.
 
 Not stored: `data/audible_batch.json` (staged each run); shelf pages and Audible pages (re-read in the browser).
 
-Invariants: the cache, not the brain, decides what he has read; shelf changes happen only after he confirms the exact batch; `brain_synced` is stamped only after a note is confirmed present.
+Invariants: the cache, not the brain, decides what the user has read; shelf changes happen only after the user confirms the exact batch; `brain_synced` is stamped only after a note is confirmed present.
 
 ## Brain contract
 
@@ -41,4 +41,5 @@ Invariants: the cache, not the brain, decides what he has read; shelf changes ha
 |---|---|
 | Reads | `Book:` notes, only to avoid duplicates and to find a note to update |
 | Publishes | `Book: <Title>` (or `Book: <Title> (<Author>)` on a name clash) for Read and Currently Reading books; shelf updates on existing notes |
+| Privacy | Book facts and shelf status only. This skill sets these limits; `brain.py lint` shows them before every publish |
 | Report | Its own line ("Added to your brain: …") in place of the protocol's one-liner |

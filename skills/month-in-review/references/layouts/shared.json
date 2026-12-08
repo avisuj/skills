@@ -1,0 +1,18 @@
+{
+ "files": [
+  {
+   "file": "data/quisitive-plays.md",
+   "fmt": "text",
+   "key": "quisitive-plays"
+  }
+ ],
+ "operations": {
+  "run": {
+   "read": [
+    "quisitive-plays"
+   ],
+   "write": []
+  }
+ },
+ "skill": "shared"
+}

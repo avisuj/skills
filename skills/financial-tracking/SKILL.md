@@ -1,11 +1,13 @@
 ---
 name: "financial-tracking"
-description: Manage the user's Wealth Ledger — the household balance-sheet dashboard, its data (kept in the user's YouSpot store), and the Word comprehensive financial plan generated from it. Use whenever he uploads a brokerage, insurance, bank, card or aggregator CSV or statement; says "update my financials", "refresh the dashboard", "generate the financial plan"; mentions or asks to open the Wealth Ledger; or asks about net worth, asset allocation, the rollover IRA, budget, spending, debt payoff, or progress toward his financial goals — even with no file attached.
+description: Manage the user's Wealth Ledger — the household balance-sheet dashboard, its data (kept in the user's YouSpot store), and the Word comprehensive financial plan generated from it. Use whenever the user uploads a brokerage, insurance, bank, card or aggregator CSV or statement; says "update my financials", "refresh the dashboard", "generate the financial plan"; mentions or asks to open the Wealth Ledger; or asks about net worth, asset allocation, the rollover IRA, budget, spending, debt payoff, or progress toward their financial goals — even with no file attached.
 ---
 
 # Wealth Ledger
 
 Read `CONTRACT.md` (what this skill reads and writes), `references/STORAGE.md` (how the store works) and `references/BRAIN.md` (brain notes) before the first step. The skill package never changes after a run: data lives in the user's YouSpot store, and every run reads it, works on it, and writes back only what changed.
+
+Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner financial-tracking` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.
 
 ## Live page
 
@@ -13,7 +15,7 @@ Read `CONTRACT.md` (what this skill reads and writes), `references/STORAGE.md` (
 |---|---|
 | [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) | Overview, Allocation, Budget & Spending, Goal Tracker |
 
-When he asks to see, open, pull up or share the dashboard or Wealth Ledger, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
+When the user asks to see, open, pull up or share the dashboard or Wealth Ledger, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when the user asks for a file, an offline copy or something to attach.
 
 ## Where things live
 
@@ -24,9 +26,9 @@ When he asks to see, open, pull up or share the dashboard or Wealth Ledger, or a
 | `rollover` | IRA target vs. actual |
 | `budget`, `paycheck`, `spending` | Recurring budget, paycheck split, the current spending analysis |
 | `goals` | The Goal Tracker's goals (`status`, `pct`, `detail`) |
-| `notes` | `meta.notes`: confirmed exclusions, cancelled items, known gaps, his explicit decisions. These stand until the data shows a genuine change |
+| `notes` | `meta.notes`: confirmed exclusions, cancelled items, known gaps, their explicit decisions. These stand until the data shows a genuine change |
 | `sources`, `forecast`, `meta` | Source log; the latest forecast rebuild; everything else in `meta` (`last_updated`, `current_year`, `rollover_outlook`, …) |
-| `plan-script` | His personalized `scripts/generate_financial_plan.js` (the Word plan template, with his constants) |
+| `plan-script` | Their personalized `scripts/generate_financial_plan.js` (the Word plan template, with their constants) |
 
 `dashboard_template.html` is a four-tab Chart.js dashboard (Overview, Allocation, Budget & Spending, Goal Tracker). `scripts/build_dashboard.py <work_dir> <out.html>` splices the data in and smoke-tests the JSON, for a file copy on request; the live page uses the same template. Never hand-edit the data blob.
 
@@ -35,12 +37,12 @@ When he asks to see, open, pull up or share the dashboard or Wealth Ledger, or a
 1. `store.py plan store_layout.json <question|update|plan>`, then read those records (STORAGE.md). Always read `profile` and `notes`.
 2. Questions: answer from the records with numbers. Nothing is written.
 3. Anything that changes data, however small (one balance, one goal status, a new outlook classification): assemble into `/tmp/financial-tracking`, change `data/financial_data.json` there, update `meta.last_updated` and `meta.sources`, then `store.py split` with `--base` and write the changed records.
-4. Point him to the [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) in one line (it now shows the update). Build a dashboard file only if he asks for one.
+4. Point them to the [Wealth Ledger](https://claude.ai/artifact/21rTMCJmC965tNQqhL8hVe) in one line (it now shows the update). Build a dashboard file only if the user asks for one.
 5. Publish the `Wealth Ledger Update: YYYY-MM-DD` brain note (CONTRACT.md).
 
 ## Every run: rollover target from the economic outlook
 
-`rollover.target` is re-derived on each run, alongside whatever else was asked. Search the web fresh each run; don't reuse an old read. Use the allocation table in `profile`: he set those percentages, so don't change them unless he tells you to. They apply to the full account total. Honour any standing decision in `profile` about a specific holding: show the deviation as it is, and never "fix" it or recommend trimming it.
+`rollover.target` is re-derived on each run, alongside whatever else was asked. Search the web fresh each run; don't reuse an old read. Use the allocation table in `profile`: the user set those percentages, so don't change them unless the user tells you to. They apply to the full account total. Honour any standing decision in `profile` about a specific holding: show the deviation as it is, and never "fix" it or recommend trimming it.
 
 **Classify** from two signals: the consensus 12-month recession probability (Fed and regional-Fed surveys, the WSJ economist survey, the Sahm Rule, yield-curve models) and live equity conditions (is a ≥10% drawdown underway?).
 - Recession highly likely: probability around 50% or more, or a recession confirmed or imminent.
@@ -65,7 +67,7 @@ Write `meta.rollover_outlook` = `{classification, as_of, rationale, sources}`. T
 - *Statement dates*: update the matching `perf.years` column; a mid-year statement updates the current year.
 
 **Transactions** (bank, card or aggregator). Each upload does three things by default:
-1. **Normalize.** Inspect the headers (formats vary, e.g. `"- $255.71"` with a Type column of Transfer/Discretionary/Fixed/Income). Strip `$`, spaces and commas. Count only spend rows (Discretionary or Fixed, negative). Transfers between his own accounts are not spend.
+1. **Normalize.** Inspect the headers (formats vary, e.g. `"- $255.71"` with a Type column of Transfer/Discretionary/Fixed/Income). Strip `$`, spaces and commas. Count only spend rows (Discretionary or Fixed, negative). Transfers between their own accounts are not spend.
 2. **Recompute `spending`:** top categories, monthly totals, the top-5 monthly trend, largest transactions, `totalSpend`, `txCount`. Inside the data window an empty category-month is `0`; outside the window it is `null`.
 3. **Rebuild `budget` from recurring spend.**
    - A recurring item appears in 3 or more distinct months; start from Fixed rows when they exist.
@@ -75,7 +77,7 @@ Write `meta.rollover_outlook` = `{classification, as_of, rationale, sources}`. T
    - Respect confirmed exclusions and cancellations in `notes`, and record new ones there.
    - Flag real ambiguities (a possible finite payment plan, a charge for something noted as cancelled), but ship your best-judgment version rather than blocking.
 
-A new period replaces the current `spending` block. Mention the prior period's totals in your summary, and offer a `spending_history` array only if he wants a multi-period trend.
+A new period replaces the current `spending` block. Mention the prior period's totals in your summary, and offer a `spending_history` array only if the user wants a multi-period trend.
 
 **Spoken updates** ("liabilities are now $X", "we closed on the condo") are data updates too. Find every affected field (often `perf` plus a goal) and save them.
 
@@ -88,7 +90,7 @@ A new period replaces the current `spending` block. Mention the prior period's t
 
 ## Word financial plan
 
-Use the docx skill, with the `plan-script` record as the template; don't build from scratch. If he wants only one or two sections refreshed, edit just those in the latest plan.
+Use the docx skill, with the `plan-script` record as the template; don't build from scratch. If the user wants only one or two sections refreshed, edit just those in the latest plan.
 
 1. Operation `plan`: assemble into `/tmp/financial-tracking`; the script lands at `scripts/generate_financial_plan.js`.
 2. These sections are already wired to the JSON: 1 (snapshot), 2.2–2.4 (recurring budget, spend observations, cash after average expenses), 4–6 (goal narratives) and 8 (rollover rebalancing).
@@ -100,7 +102,7 @@ Use the docx skill, with the `plan-script` record as the template; don't build f
 4. **Fill every `FILL IN` from sources; never invent figures:**
    - Real estate: appraisal PDFs, via the pdf-reading skill.
    - Named account balances: statements or the latest CSVs.
-   - Income, loan terms and timelines: what he states, or his documents.
+   - Income, loan terms and timelines: what the user states, or their documents.
    - Monte Carlo (Section 7): run it fresh with numpy using the stated return and volatility assumptions, then hardcode the table into the script.
 5. Edit with `str_replace` section by section; run `node`.
 6. Render to PDF, then to images with `pdftoppm`, and check every page for table overflow and heading levels.

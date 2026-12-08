@@ -1,0 +1,123 @@
+{
+ "files": [
+  {
+   "file": "data/profile.md",
+   "fmt": "text",
+   "key": "profile"
+  },
+  {
+   "file": "data/financial_data.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "perf",
+     "path": "perf"
+    },
+    {
+     "key": "rollover",
+     "path": "rollover"
+    },
+    {
+     "key": "budget",
+     "path": "budget"
+    },
+    {
+     "key": "paycheck",
+     "path": "paycheck"
+    },
+    {
+     "key": "spending",
+     "path": "spending"
+    },
+    {
+     "key": "goals",
+     "path": "goals"
+    },
+    {
+     "key": "notes",
+     "path": "meta.notes"
+    },
+    {
+     "key": "sources",
+     "path": "meta.sources"
+    },
+    {
+     "key": "forecast",
+     "path": "meta.forecast_rebuild"
+    },
+    {
+     "key": "meta",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "scripts/generate_financial_plan.js",
+   "fmt": "text",
+   "key": "plan-script"
+  }
+ ],
+ "operations": {
+  "question": {
+   "read": [
+    "profile",
+    "meta",
+    "perf",
+    "rollover",
+    "budget",
+    "paycheck",
+    "spending",
+    "goals",
+    "notes"
+   ],
+   "write": []
+  },
+  "update": {
+   "read": [
+    "profile",
+    "meta",
+    "perf",
+    "rollover",
+    "budget",
+    "paycheck",
+    "spending",
+    "goals",
+    "notes",
+    "forecast"
+   ],
+   "write": [
+    "meta",
+    "perf",
+    "rollover",
+    "budget",
+    "paycheck",
+    "spending",
+    "goals",
+    "notes",
+    "forecast",
+    "sources"
+   ]
+  },
+  "plan": {
+   "read": [
+    "profile",
+    "meta",
+    "perf",
+    "rollover",
+    "budget",
+    "paycheck",
+    "spending",
+    "goals",
+    "notes",
+    "forecast",
+    "sources",
+    "plan-script"
+   ],
+   "write": [
+    "plan-script"
+   ]
+  }
+ },
+ "skill": "financial-tracking"
+}

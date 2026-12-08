@@ -9,8 +9,8 @@ Follow these specifications precisely to match the reference output style.
 
 - Full-width HTML page, dark background
 - Single-page artifact, no scrolling required (or minimal)
-- Font: Century Gothic, with fallback stack 'Century Gothic', 'URW Gothic', 'Avant Garde', Futura, sans-serif (Quisitive 2026 brand; headings Regular, subheads Bold with letter-spacing 0.1em, body Regular)
-- Brand: Quisitive 2026 guide. Full backgrounds use only Knowing Navy, Cutting-Edge Cream, or white; secondary colors are accents only. No AI-generated images or illustrations; icons, if any, are Material Symbols Rounded (weight 300)
+- Font: Century Gothic, with fallback stack 'Century Gothic', 'URW Gothic', 'Avant Garde', Futura, sans-serif (default brand from `references/ORG.md`; headings Regular, subheads Bold with letter-spacing 0.1em, body Regular)
+- Brand: the brand in `references/ORG.md` (default: Quisitive 2026 guide). Full backgrounds use only Knowing Navy, Cutting-Edge Cream, or white; secondary colors are accents only. No AI-generated images or illustrations; icons, if any, are Material Symbols Rounded (weight 300)
 - Page padding: 32px
 - Max width: 1100px, centered
 

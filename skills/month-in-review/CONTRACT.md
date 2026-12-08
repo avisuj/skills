@@ -8,7 +8,7 @@
 | Inputs | The store, pasted Project Summary Cards, chats, blog, YouSpot integrations |
 | Produces | The review, the archived record, `month_in_review.html` |
 | Live page | [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS): reads this skill's store and notes on open. Hand out the link on request instead of rebuilding |
-| Upstream (read-only) | weekly-checkin (`Friday Examen` notes); health-tracker (`Fitness Dashboard` notes, store `fitness`); financial-tracking (`Wealth Ledger Update` notes, store `goals`); goodreads (store `library/`, `Book:` notes) |
+| Upstream (read-only) | weekly-checkin (`Friday Examen` notes); health-tracker (`Fitness Dashboard` notes, store `fitness`); financial-tracking (`Wealth Ledger Update` notes, store `goals`); goodreads (store `library/`, `Book:` notes); the YouSpot agent `new-blog-posts` (blog posts saved with full text, as an enrichment source) |
 | Downstream | weekly-checkin and goodreads read `idp-doc` and `idp-narrative`. Those two keys are a public interface: never rename them |
 | Never | Change Goodreads or Audible; write a brain key or store record it doesn't own; copy Examen or IDP text into a record or note |
 
@@ -38,12 +38,13 @@ Layout: `store_layout.json`. Records live at `skill-store/month-in-review/<key>`
 
 Not stored: the built artifact; blog clones; the reading digest (recomputed from the goodreads store).
 
-Invariants: never replace a `full` month with a thinner one; one method per metric; the IDP and obituary change only on his yes; a dropped goal becomes a tombstone, never a silent gap.
+Invariants: never replace a `full` month with a thinner one; one method per metric; the IDP and obituary change only on their yes; a dropped goal becomes a tombstone, never a silent gap.
 
 ## Brain contract
 
 | | |
 |---|---|
 | Reads (E0) | `Friday Examen`, `Fitness Dashboard`, `Wealth Ledger Update` notes in the window; `Book:` notes created in the window; the prior `Month in Review` note |
-| Publishes | `Month in Review: <Month YYYY>` when a Mode B review is final (B4). `Year in Review: YYYY` only when he asks |
+| Publishes | `Month in Review: <Month YYYY>` when a Mode B review is final (B4). `Year in Review: YYYY` only when the user asks |
 | Body | 150–250 words; see B4. Never the answers to the hard questions, IDP text, or family specifics |
+| Privacy | The summary only. Never the answers to the hard questions, IDP text, Examen text or family specifics. This skill sets these limits; `brain.py lint` shows them before every publish |

@@ -1,0 +1,18 @@
+{
+ "files": [
+  {
+   "file": "data/profile.md",
+   "fmt": "text",
+   "key": "profile"
+  }
+ ],
+ "operations": {
+  "run": {
+   "read": [
+    "profile"
+   ],
+   "write": []
+  }
+ },
+ "skill": "capability-lattice"
+}

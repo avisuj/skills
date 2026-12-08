@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "about": "Every kind of YouSpot note the skills write or read, and every hand-off between skills. tools/brain.py enforces it: lint checks a note before it is published, audit compares YouSpot against it, contracts checks each CONTRACT.md against it. Edit here first, then run `python3 build.py --sync`. Each owning skill sets its notes' privacy: a family's `privacy` text and `forbidden` patterns come from its owner's CONTRACT.md, and lint applies them before every publish.",
+  "kinds": {
+    "store": "Raw skill data. Named skill-store/<skill>/<key>; the description is a store.py envelope. Never read as knowledge. Protocol: STORAGE.md",
+    "brain": "A dated summary a person reads, published by one skill. Must match a family below and pass `brain.py lint`. Protocol: BRAIN.md",
+    "agent": "Written by a YouSpot agent (youspot/agents/). Operational background for skills, never a cited source. Not linted",
+    "tag": "A classification object. Objects attach with connection_type tagged_with",
+    "system": "Written by YouSpot itself (imports, page watches). Background only. Not linted"
+  },
+  "families": [
+    {
+      "id": "store",
+      "kind": "store",
+      "owner": "*",
+      "name": "^skill-store/(?P<skill>[a-z0-9-]+)/(?P<key>[^~]+)(?:~(?P<part>\\d+))?$"
+    },
+    {
+      "id": "territory-assignment",
+      "kind": "brain",
+      "owner": "account-territory-assignment-skill",
+      "name": "^Territory Assignment (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Territory Assignment {date}",
+      "lines": {
+        "summary": "^[A-Z][A-Za-z .&/-]*: \\d+ \\(\\d+\\.\\d%\\)$",
+        "account": "^.+ — [A-Z][A-Za-z .&/-]* \\(.*\\)$"
+      },
+      "require_lines": [
+        "summary",
+        "account"
+      ],
+      "privacy": "Account names, regions and HQ city and state only. No input fields (TPID, owners, revenue) and no contact names."
+    },
+    {
+      "id": "account-plays",
+      "kind": "brain",
+      "owner": "account-play-researcher",
+      "name": "^Account Plays: (?P<company>.+) (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Account Plays: {company} {date}",
+      "words": [
+        100,
+        200
+      ],
+      "connect": {
+        "to": "company",
+        "type": "about"
+      },
+      "privacy": "Public research only: no internal-note content, emails or phone numbers. Contacts, if any, by name and title.",
+      "forbidden": [
+        {
+          "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+          "why": "No email addresses (account-play-researcher contract)"
+        },
+        {
+          "pattern": "(?<!\\d)(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}(?!\\d)",
+          "why": "No phone numbers (account-play-researcher contract)"
+        }
+      ]
+    },
+    {
+      "id": "capability-lattice",
+      "kind": "brain",
+      "owner": "capability-lattice",
+      "name": "^Capability Lattice: (?P<company>.+) (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Capability Lattice: {company} {date}",
+      "words": [
+        150,
+        250
+      ],
+      "connect": {
+        "to": "company",
+        "type": "about"
+      },
+      "privacy": "Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content.",
+      "forbidden": [
+        {
+          "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+          "why": "No email addresses (capability-lattice contract)"
+        },
+        {
+          "pattern": "(?<!\\d)(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}(?!\\d)",
+          "why": "No phone numbers (capability-lattice contract)"
+        }
+      ]
+    },
+    {
+      "id": "wealth-ledger",
+      "kind": "brain",
+      "owner": "financial-tracking",
+      "name": "^Wealth Ledger Update: (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Wealth Ledger Update: {date}",
+      "words": [
+        150,
+        250
+      ],
+      "starts_with": "^Net worth is \\$",
+      "privacy": "Totals, changes, sources and goal status. No account or card numbers and no per-account identifiers.",
+      "forbidden": [
+        {
+          "pattern": "(?<![\\d$,.])\\d{9,}(?![\\d,.])",
+          "why": "No account, card or ID numbers (financial-tracking contract)"
+        }
+      ]
+    },
+    {
+      "id": "fitness-dashboard",
+      "kind": "brain",
+      "owner": "health-tracker",
+      "name": "^Fitness Dashboard (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Fitness Dashboard {date}",
+      "words": [
+        150,
+        250
+      ],
+      "privacy": "Scores, body composition and goal status. No lab values, supplement names or medication names."
+    },
+    {
+      "id": "book",
+      "kind": "brain",
+      "owner": "goodreads",
+      "name": "^Book: (?P<title>.+?)(?: \\((?P<author>[^()]+)\\))?$",
+      "template": "Book: {title}",
+      "starts_with": "^Book by ",
+      "privacy": "Book facts and shelf status only."
+    },
+    {
+      "id": "friday-examen",
+      "kind": "brain",
+      "owner": "weekly-checkin",
+      "name": "^Friday Examen (?P<date>\\d{4}-\\d{2}-\\d{2})$",
+      "template": "Friday Examen {date}",
+      "starts_with": "^\\**Friday Examen[,—– ]+Week of ",
+      "sections": [
+        "Gratitude",
+        "What I Noticed",
+        "The Consolation / The Desolation",
+        "The Adjustment",
+        "Presence Over Escape",
+        "The Question to Carry",
+        "The Anchor",
+        "The Reading",
+        "The Prayer"
+      ],
+      "ends_with": "Amen\\.?\\**\\s*$",
+      "privacy": "The page exactly as the user approved it, personal content included; that is the user's call. Never plan (IDP) text, Step 0 research or scores."
+    },
+    {
+      "id": "month-in-review",
+      "kind": "brain",
+      "owner": "month-in-review",
+      "name": "^Month in Review: (?P<month>January|February|March|April|May|June|July|August|September|October|November|December) (?P<year>\\d{4})$",
+      "template": "Month in Review: {month} {year}",
+      "words": [
+        150,
+        250
+      ],
+      "privacy": "The summary only. Never the answers to the hard questions, IDP text, Examen text or family specifics."
+    },
+    {
+      "id": "year-in-review",
+      "kind": "brain",
+      "owner": "month-in-review",
+      "name": "^Year in Review: (?P<year>\\d{4})$",
+      "template": "Year in Review: {year}",
+      "privacy": "Same as the monthly note."
+    },
+    {
+      "id": "region-tag",
+      "kind": "tag",
+      "owner": "account-territory-assignment-skill",
+      "name": "^Region: (?P<region>.+)$",
+      "template": "Region: {region}",
+      "connect": {
+        "from": "company",
+        "type": "tagged_with"
+      }
+    },
+    {
+      "id": "agent-run",
+      "kind": "agent",
+      "owner": "youspot-agents",
+      "name": "^(Update Linkedin \\d{4}-\\d{2}-\\d{2}|LinkedIn \\d+ \\w+ \\d{4}|Connection briefings |Briefing: |Evaluation: |Concept: |Brain maintenance queue|Why @|\\d{4}-\\d{2}-\\d{2} post )"
+    },
+    {
+      "id": "youspot-system",
+      "kind": "system",
+      "owner": "youspot",
+      "name": "^(Imported from |Page change: )"
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "plays",
+      "what": "The sales playbook",
+      "producer": "maintained by hand",
+      "via": "store",
+      "keys": [
+        "skill-store/shared/quisitive-plays"
+      ],
+      "consumers": [
+        "account-play-researcher",
+        "capability-lattice"
+      ],
+      "note": "Legacy key name kept so live data and the Account Board keep working; the name is an identifier, not configuration"
+    },
+    {
+      "id": "idp",
+      "what": "The development plan",
+      "producer": "month-in-review",
+      "via": "store",
+      "keys": [
+        "skill-store/month-in-review/idp-doc",
+        "skill-store/month-in-review/idp-narrative"
+      ],
+      "consumers": [
+        "weekly-checkin",
+        "goodreads"
+      ],
+      "note": "Read-only for consumers. Only month-in-review amends it"
+    },
+    {
+      "id": "library",
+      "what": "The reading library",
+      "producer": "goodreads",
+      "via": "store",
+      "keys": [
+        "skill-store/goodreads/library/"
+      ],
+      "consumers": [
+        "month-in-review"
+      ],
+      "note": "Read with references/layouts/goodreads.json; CSV columns are a public interface"
+    },
+    {
+      "id": "fitness-goals",
+      "what": "Fitness goals",
+      "producer": "health-tracker",
+      "via": "store",
+      "keys": [
+        "skill-store/health-tracker/fitness"
+      ],
+      "consumers": [
+        "month-in-review"
+      ],
+      "note": "Goals only. Numbers come from the Fitness Dashboard note"
+    },
+    {
+      "id": "finance-goals",
+      "what": "Financial goals",
+      "producer": "financial-tracking",
+      "via": "store",
+      "keys": [
+        "skill-store/financial-tracking/goals"
+      ],
+      "consumers": [
+        "month-in-review"
+      ],
+      "note": "Goals only. Net worth comes from the Wealth Ledger Update note"
+    },
+    {
+      "id": "examen-notes",
+      "what": "Weekly reflections",
+      "producer": "weekly-checkin",
+      "via": "brain",
+      "family": "friday-examen",
+      "consumers": [
+        "month-in-review"
+      ]
+    },
+    {
+      "id": "fitness-notes",
+      "what": "Fitness summary",
+      "producer": "health-tracker",
+      "via": "brain",
+      "family": "fitness-dashboard",
+      "consumers": [
+        "month-in-review",
+        "weekly-checkin"
+      ]
+    },
+    {
+      "id": "wealth-notes",
+      "what": "Net worth and goal status",
+      "producer": "financial-tracking",
+      "via": "brain",
+      "family": "wealth-ledger",
+      "consumers": [
+        "month-in-review"
+      ]
+    },
+    {
+      "id": "book-notes",
+      "what": "Books read and in progress",
+      "producer": "goodreads",
+      "via": "brain",
+      "family": "book",
+      "consumers": [
+        "month-in-review"
+      ]
+    },
+    {
+      "id": "month-notes",
+      "what": "Monthly review summary",
+      "producer": "month-in-review",
+      "via": "brain",
+      "family": "month-in-review",
+      "consumers": [
+        "weekly-checkin"
+      ]
+    },
+    {
+      "id": "account-plays-notes",
+      "what": "Play scoring per account",
+      "producer": "account-play-researcher",
+      "via": "brain",
+      "family": "account-plays",
+      "consumers": [
+        "capability-lattice"
+      ]
+    },
+    {
+      "id": "lattice-notes",
+      "what": "Prior lattice per account",
+      "producer": "capability-lattice",
+      "via": "brain",
+      "family": "capability-lattice",
+      "consumers": [
+        "account-play-researcher"
+      ]
+    },
+    {
+      "id": "region",
+      "what": "Each account's sales region",
+      "producer": "account-territory-assignment-skill",
+      "via": "tag",
+      "family": "region-tag",
+      "consumers": [
+        "account-play-researcher"
+      ],
+      "note": "Primary hand-off. The Territory Assignment note is the human-readable summary and the fallback"
+    },
+    {
+      "id": "roadmap-snapshot",
+      "what": "Daily Microsoft roadmap snapshot",
+      "producer": "agent:microsoft-release-updates",
+      "via": "agent",
+      "consumers": [
+        "capability-lattice"
+      ],
+      "note": "Fallback only, after the live roadmap"
+    },
+    {
+      "id": "account-graph",
+      "what": "Target accounts, company context, contacts and briefings",
+      "producer": "agent:crm-updates, agent:account-nurturing, agent:update-linkedin",
+      "via": "agent",
+      "consumers": [
+        "account-play-researcher",
+        "capability-lattice",
+        "account-territory-assignment-skill"
+      ],
+      "note": "Background and first-party context; cite public sources for facts"
+    },
+    {
+      "id": "blog-posts",
+      "what": "Blog posts with full text",
+      "producer": "agent:new-blog-posts",
+      "via": "agent",
+      "consumers": [
+        "month-in-review"
+      ]
+    }
+  ],
+  "rule": "The one blanket rule: data is stored in YouSpot and never leaves it for other systems, including this repo. tools/ci.py enforces the repo side. Everything else about what a note may contain is set by its owning skill."
+}
