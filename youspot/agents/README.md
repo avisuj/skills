@@ -95,7 +95,7 @@ Most of the custom agents follow the same patterns, learned over a few months of
 
 ## Recovering an interrupted run
 
-Weekly warm list, CRM updates, and Brain maintenance planner [resume eligible unfinished work inside YouSpot](run-recovery.md) on their next scheduled run, without an external scheduler.
+Weekly warm list, CRM updates, and Brain maintenance planner [resume eligible unfinished work inside YouSpot](run-recovery.md) on daily schedules. Regular work stays on Mondays; on other days, they only check for unfinished work. No external scheduler is involved.
 
 ## Building your own
 
