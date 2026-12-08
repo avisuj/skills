@@ -21,7 +21,7 @@ skills/<skill>/
   SKILL.md          what the skill does (no personal details)
   CONTRACT.md       interface, storage contract, brain contract
   store_layout.json which data file maps to which store record, and what each operation reads and writes
-  scripts/, references/, templates
+  scripts/, references/, templates/   (templates/ ships inside the .skill package; build.py zips the whole skill folder)
 ```
 
 ## Skills
@@ -54,6 +54,14 @@ Each skill has a page that reads its data from YouSpot every time it opens, usin
 [DASHBOARDS.md](DASHBOARDS.md) lists the required dashboards and gives each one's design, so any of them can be rebuilt.
 
 A skill no longer builds its own artifact after a run: once its store is saved, its page shows the new data the next time it opens. When a template changes, rebuild and republish its page.
+
+## Templates
+
+| Template | Skill | What it is |
+|---|---|---|
+| `skills/capability-lattice/templates/capability-lattice-template.xlsx` | capability-lattice | Blank, branded workbook with the five tabs the skill produces (Lattice, Scenarios, Company Profile, Source Log, Legend). Structure only; no company data, contacts or pricing. |
+
+Templates are synthetic and blank. Populated workbooks are never committed (see the privacy rule below).
 
 ## Rebuild and install
 
