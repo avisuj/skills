@@ -29,6 +29,10 @@ The CRM is the record of which accounts are in play, but it sits behind a corpor
 - Never guess a name from an unreadable row; never delete because list membership changed
 - When the capture is stale, name the one fix (re-save the view) instead of repeating the observation
 
+## If the saved views are stale or incomplete
+
+Re-save Opportunities and Leads through the YouSpot extension while signed in to Dynamics. Compare the readable rows with each view's footer. Keep the last complete data rather than assuming missing rows were removed. [Run recovery](run-recovery.md) can pick up work blocked by old captures once both are fresh and complete, if no later sync has already used them.
+
 ## How the skills use it
 
 Defines the target account list and keeps company records current. The [play researcher](../../skills/account-play-researcher/), [capability lattice](../../skills/capability-lattice/) and [territory assignment](../../skills/account-territory-assignment-skill/) all start from those company objects, and the Account Board shows them.

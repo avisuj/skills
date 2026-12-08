@@ -29,6 +29,10 @@ Relationships go quiet without anyone deciding they should. A light connection w
 - No generic congratulations, no manufactured reasons
 - The contact is the door, not necessarily the buyer
 
+## If a run stops early
+
+[Run recovery](run-recovery.md) can finish a small shortlist from the last verified checkpoint. Reuse completed checks, finish only the missing evidence, and record an explicit conclusion. An interrupted run is incomplete, not quiet. Recovery does not re-email a list or send a LinkedIn DM.
+
 ## How the skills use it
 
 None directly.

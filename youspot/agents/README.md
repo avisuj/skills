@@ -93,6 +93,10 @@ Most of the custom agents follow the same patterns, learned over a few months of
 - **Delivery is deliberate.** Some agents email; some write only to their run page, by choice. Each page says which.
 - **Bounded cost.** The maintenance agents have hard caps on tool calls and records per run.
 
+## Recovering an interrupted run
+
+A separate Dot automation can [continue an eligible run once from a verified checkpoint](run-recovery.md). It covers Weekly warm list, CRM updates, and Brain maintenance planner without changing their own schedules or delivery settings.
+
 ## Building your own
 
 These agents depend on your data sources (your CRM views, your target list), so they don't copy over the way skills do. Use each page as a spec: ask YouSpot's own chat to "set up an agent that…" with the page's purpose, schedule and rules, then point it at your own lists. The maintenance cycle is the most portable piece and the one to start with.
