@@ -19,7 +19,7 @@ It is usually the first step in the selling flow: territory, then [play research
 - A summary in chat: accounts and share of total per region
 - The full table: every input column plus HQ city, state, country and region, sorted by region
 - An Excel workbook with an assignments tab and a summary tab
-- A dated `Territory Assignment` note in your YouSpot, so the play researcher can show each account's region later
+- A `Region: <name>` tag on each matched company in YouSpot, which is how the play researcher finds the region, plus a dated `Territory Assignment` summary note
 
 ## What it needs
 
@@ -29,3 +29,5 @@ It is usually the first step in the selling flow: territory, then [play research
 ## Make it yours
 
 Your `profile` record holds your **region map**: which states belong to which region, plus any team rules (how to treat subsidiaries, for example). Ask your agent to "set up territory assignment for me" and tell it your regions. Anything outside the US is International; anything it can't place is Unknown.
+
+The company name and deliverable brand come from [`ORG.md`](../shared/ORG.md).

@@ -21,6 +21,8 @@ Answer from the files, and cite the path you used. Good starting points:
 | Exactly how it behaves | `skills/<skill>/SKILL.md` |
 | What it needs from or gives to other skills | `skills/<skill>/CONTRACT.md` |
 | How data is saved and loaded | `youspot/protocols/STORAGE.md`, `tools/store.py` |
+| Which notes exist, their required shape, and every hand-off between skills | `youspot/protocols/registry.json`, `tools/brain.py` |
+| The company, verticals, playbook and brand the selling skills use | `skills/shared/ORG.md` |
 | Brain notes, how skills feed each other | `youspot/protocols/BRAIN.md` |
 | Dashboards | `docs/dashboards.md`, `live/` |
 | Setting up from scratch | `docs/getting-started.md` |
@@ -53,12 +55,15 @@ Other data records start empty. The skill creates them on its first run that sav
 1. Read `skills/<skill>/SKILL.md` in full, then the files it tells you to read first (normally `CONTRACT.md`, `references/STORAGE.md`, `references/BRAIN.md`).
 2. Follow it. Run scripts from a copy of the skill folder (`cp -r skills/<skill> /tmp/<skill>`), never in the repo, so data files never land in Git.
 3. The instructions were written for Claude and occasionally name Claude-specific tools (the xlsx skill, artifacts, past-chat search, ToolSearch). If you don't have one, use your closest equivalent and say what you substituted. YouSpot tool names (`query_graph_objects`, `create_graph_object`, `set_graph_object_fields` and so on) are the same for any agent.
-4. The instructions say "he" and "his". Read that as the person you're working for.
+4. "The user" in the instructions is the person you're working for.
+5. Every brain note goes through `scripts/brain.py name` and `scripts/brain.py lint` before it is written. Never publish a note that fails lint.
 
 ## Changing the repo
 
 - **Never commit personal data.** No names, family, faith, health or financial details, pricing, rates, account numbers, populated exports or screenshots. `data/` folders are gitignored; keep it that way.
-- `references/STORAGE.md`, `references/BRAIN.md`, `references/layouts/` and `scripts/store.py` inside each skill are **copies**. Edit `youspot/protocols/STORAGE.md`, `youspot/protocols/BRAIN.md`, `tools/store.py` or a `store_layout.json`, then run `python3 build.py --sync`. Run `python3 build.py --check` before committing.
-- A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its brain note name in `youspot/protocols/BRAIN.md`, and a dashboard entry in `docs/dashboards.md` if it keeps history.
+- `references/STORAGE.md`, `references/BRAIN.md`, `references/registry.json`, `references/ORG.md`, `references/layouts/`, `scripts/store.py` and `scripts/brain.py` inside each skill are **copies**. Edit the originals (`youspot/protocols/`, `tools/`, `skills/shared/ORG.md`, a `store_layout.json`), then run `python3 build.py --sync`.
+- A change to what a skill reads or publishes starts in `youspot/protocols/registry.json` (its families and interfaces), then the skill's `CONTRACT.md`. `python3 tools/brain.py contracts` must pass.
+- Before committing, run `python3 tools/ci.py`. GitHub runs the same checks on every pull request and blocks anything that looks like personal data.
+- A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its note families and hand-offs in `youspot/protocols/registry.json` (and the summary table in `BRAIN.md`), and a dashboard entry in `docs/dashboards.md` if it keeps history.
 - Agent pages in `youspot/agents/` describe live YouSpot agents. When an agent changes in YouSpot, update its page; never copy an agent's prompt, memory note or run output into the repo (they name people and accounts). Nothing about the foundation goes in the repo.
 - `python3 build.py <skill>` writes an installable `dist/<skill>.skill` for agents that install skills as packages.

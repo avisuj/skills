@@ -2,7 +2,7 @@
 """Build installable .skill packages from this repo.
 
 usage: python3 build.py [skill ...]          sync shared pieces into each skill folder, then build dist/<skill>.skill
-       python3 build.py --sync [skill ...]   sync only (run after editing youspot/protocols/STORAGE.md, youspot/protocols/BRAIN.md, tools/store.py or any store_layout.json)
+       python3 build.py --sync [skill ...]   sync only (run after editing youspot/protocols/STORAGE.md, youspot/protocols/BRAIN.md, youspot/protocols/registry.json, tools/store.py, tools/brain.py or any store_layout.json)
        python3 build.py --check              fail if any skill folder is out of sync
 (no names = every skill under skills/)
 
@@ -11,6 +11,7 @@ pieces are edited once under youspot/protocols/ and tools/ and copied into every
   references/STORAGE.md, references/BRAIN.md   the shared protocols
   references/layouts/<skill>.json              every skill's store layout (for read-only sibling reads)
   scripts/store.py                             the store tool
+  scripts/brain.py, references/registry.json   the note registry and its checker
 Nothing personal is in this repo; a skill's personal settings and data live in the user's
 YouSpot store (skill-store/<skill>/...), which the skill reads at run time.
 """
@@ -28,6 +29,10 @@ def shared_files(name):
     yield os.path.join(ROOT, 'youspot', 'protocols', 'STORAGE.md'), 'references/STORAGE.md'
     yield os.path.join(ROOT, 'youspot', 'protocols', 'BRAIN.md'), 'references/BRAIN.md'
     yield os.path.join(ROOT, 'tools', 'store.py'), 'scripts/store.py'
+    yield os.path.join(ROOT, 'tools', 'brain.py'), 'scripts/brain.py'
+    yield os.path.join(ROOT, 'youspot', 'protocols', 'registry.json'), 'references/registry.json'
+    if 'references/ORG.md' in open(os.path.join(SK, name, 'SKILL.md'), encoding='utf-8').read():
+        yield os.path.join(SK, 'shared', 'ORG.md'), 'references/ORG.md'
     for other, lp in sorted(layouts.items()):
         yield lp, f'references/layouts/{other}.json'
 

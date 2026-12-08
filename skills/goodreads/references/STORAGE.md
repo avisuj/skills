@@ -1,5 +1,7 @@
 # Storage protocol (skill-store)
 
+> **This is the governing spec** (envelope version `ss:1`, implemented by `store.py`). Documents in `youspot/design/` are background; where they differ, this file wins.
+
 A skill's data lives in the user's YouSpot brain as **store notes**, not inside the skill package. The installed skill is code, templates and instructions only, and it never changes after a run. Nothing is repackaged, and there is no **Save skill** step.
 
 Every skill that keeps data ships `store_layout.json` (which file maps to which record) and `scripts/store.py` (the tool that cuts files into records and puts them back together). Its `CONTRACT.md` names what each operation reads and writes.

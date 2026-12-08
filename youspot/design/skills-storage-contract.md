@@ -1,5 +1,7 @@
 # YouSpot skills storage contract
 
+> **Not binding.** The skills follow [`../protocols/STORAGE.md`](../protocols/STORAGE.md) and [`../protocols/BRAIN.md`](../protocols/BRAIN.md), enforced by `tools/store.py`, `tools/brain.py` and [`registry.json`](../protocols/registry.json). This document is an earlier summary of rules for skill state, kept as background. Anything in it that should become a rule moves into the protocols first.
+
 This contract keeps persistent skill state usable and keeps it out of ordinary Brain answers. It complements the [retrieval standard](knowledge-graph-retrieval-standard.md) and the [automation operating guide](automation-inventory.md).
 
 ## Addressing and ownership

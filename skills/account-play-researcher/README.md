@@ -31,4 +31,6 @@ It works in two passes so you can see the difference research makes: first from 
 
 ## Make it yours
 
-The plays are the whole point, and they are yours, not mine. Write your playbook into the shared plays record: each play's name, vertical, buyer, the signals that show the pain, and any prerequisite. The `profile` record is optional, for territory or team rules. The verticals in the instructions (healthcare, manufacturing) are mine; ask your agent to change them if you sell into others.
+The plays are the whole point, and they are yours, not mine. Write your playbook into the shared plays record: each play's name, vertical, buyer, the signals that show the pain, and any prerequisite. The `profile` record is optional, for territory or team rules. 
+
+Company name, verticals and brand come from [`ORG.md`](../shared/ORG.md); edit it for your company.

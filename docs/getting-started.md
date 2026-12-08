@@ -45,7 +45,7 @@ Open your agent in the repo and say:
 
 > Set up `<skill>` for me.
 
-It reads the skill's files, interviews you for what the skill's `profile` needs (your regions, your goals, your reading slots), and saves your answers to your YouSpot. [AGENTS.md](../AGENTS.md) tells it how. For the selling skills, also say "set up the shared plays record" and walk it through your playbook.
+It reads the skill's files, interviews you for what the skill's `profile` needs (your regions, your goals, your reading slots), and saves your answers to your YouSpot. [AGENTS.md](../AGENTS.md) tells it how. For the selling skills, first edit [`skills/shared/ORG.md`](../skills/shared/ORG.md) (your company, verticals and brand) and run `python3 build.py --sync`, then say "set up the shared plays record" and walk your agent through your playbook.
 
 ## 6. Run it
 
@@ -59,6 +59,10 @@ Every run reads your data from YouSpot and writes back only what changed, so not
 ## 7. Optional: dashboards
 
 Each skill has a dashboard page that reads your YouSpot data live when opened. My links won't show your data. Build your own from `live/` (see [dashboards.md](dashboards.md)) and publish them wherever your agent hosts pages.
+
+## Before you commit
+
+Run `python3 tools/ci.py`. It checks that the skill folders are in sync, that every hand-off between skills is declared on both sides, that links work, and that nothing personal is in the files. GitHub runs it on every pull request.
 
 ## When something's unclear
 

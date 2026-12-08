@@ -1,5 +1,7 @@
 # YouSpot Storage Contract
 
+> **Not binding.** The skills follow [`../protocols/STORAGE.md`](../protocols/STORAGE.md) and [`../protocols/BRAIN.md`](../protocols/BRAIN.md), enforced by `tools/store.py`, `tools/brain.py` and [`registry.json`](../protocols/registry.json). This document is a proposal for a version 2 storage format (`ss:2`) that was never adopted; the store is on version 1. Anything in it that should become a rule moves into the protocols first.
+
 **Version:** 2 (`ss:2`). It supersedes the unwritten `ss:1` convention that the skill-store migration used on 2026-12-06.
 **Status:** Draft for review. Nothing in YouSpot has been changed to match it yet.
 **Applies to:** every custom skill and every YouSpot agent that reads from or writes to Avi's YouSpot Brain.
@@ -106,7 +108,7 @@ One manifest per skill, at `skill-store/<skill>/_manifest`, at most 1,400 charac
 {"ss":2,"skill":"health-tracker","rev":31,"updated":"2026-12-06T20:41:00-06:00",
  "keys":{"weekly-logs":{"rev":7,"sha":"9f2c…","bytes":10765,"store":"note","ids":["note_…","note_…"]},
          "labs":{"rev":2,"sha":"41ab…","bytes":9519,"store":"file","ids":["file_…"]}},
- "pub":{"dashboard":"note_JzcYtcEHFPCRg8S9borZij"},
+ "pub":{"dashboard":"note_<object-id>"},
  "readers":["month-in-review","weekly-checkin"]}
 ```
 

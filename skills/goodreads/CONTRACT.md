@@ -33,7 +33,7 @@ Layout: `store_layout.json`. Records live at `skill-store/goodreads/<key>`.
 
 Not stored: `data/audible_batch.json` (staged each run); shelf pages and Audible pages (re-read in the browser).
 
-Invariants: the cache, not the brain, decides what he has read; shelf changes happen only after he confirms the exact batch; `brain_synced` is stamped only after a note is confirmed present.
+Invariants: the cache, not the brain, decides what the user has read; shelf changes happen only after the user confirms the exact batch; `brain_synced` is stamped only after a note is confirmed present.
 
 ## Brain contract
 

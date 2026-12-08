@@ -1,6 +1,6 @@
 ---
 name: "capability-lattice"
-description: Build a Capability Lattice for one company — a function-by-function AI opportunity map that ties the company's stated priorities to Dynamics 365 features from Microsoft's AI at Work Roadmap and Quisitive plays, then ranks a Prioritized Scenarios table with buyer contacts and dollar impact. Use whenever the user wants AI-readiness research, an AI roadmap, D365 use cases, AI discovery, or prioritized scenarios for a single named company ("capability lattice", "build a lattice for X", "AI opportunity map for X", "D365 use cases for X"). For a list of two or more companies, use account-play-researcher instead. Produces an HTML lattice, an HTML scenarios table, and an Excel workbook.
+description: Build a Capability Lattice for one company — a function-by-function AI opportunity map that ties the company's stated priorities to Dynamics 365 features from Microsoft's AI at Work Roadmap and the plays in your playbook, then ranks a Prioritized Scenarios table with buyer contacts and dollar impact. Use whenever the user wants AI-readiness research, an AI roadmap, D365 use cases, AI discovery, or prioritized scenarios for a single named company ("capability lattice", "build a lattice for X", "AI opportunity map for X", "D365 use cases for X"). For a list of two or more companies, use account-play-researcher instead. Produces an HTML lattice, an HTML scenarios table, and an Excel workbook.
 ---
 
 # Capability Lattice
@@ -9,17 +9,21 @@ One company in, three deliverables out: an HTML lattice, an HTML Prioritized Sce
 
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. Read the `profile` record and `skill-store/shared/quisitive-plays` at the start of every run.
 
+Read `references/ORG.md` first: it names the company, its verticals, the playbook record and the brand every deliverable uses.
+
+Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner capability-lattice` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.
+
 Run all steps in one session. If a connector (ZoomInfo, YouSpot, Microsoft Release Communication Server) is missing, say so in one line, skip what depends on it, and continue.
 
 ## Live page
 
-[Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) shows every company the three account skills have touched (region, latest play scoring, top play, lattice) and the FY27 playbook. When he asks to see, open, pull up or share the account board or past lattices, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. After publishing this run's brain notes, add one line: "It's on your Account Board."
+[Account Board](https://claude.ai/artifact/6SJ6a6iRL5JXw2n2NDQf1H) shows every company the three account skills have touched (region, latest play scoring, top play, lattice) and the playbook. When the user asks to see, open, pull up or share the account board or past lattices, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. After publishing this run's brain notes, add one line: "It's on your Account Board."
 
 ## Step 0 — What the brain already knows
 
 - **Account Plays note under 90 days old:** seed Pass 1 with its vertical, revenue, CRM/ERP, problem statement, top plays and sources, and say so. Live research in Pass 2 still verifies every fact you rely on.
 - **Prior lattice:** list its top scenarios. After Pass 2, add a "Since last lattice (<date>)" delta: rows and cells that moved, scenarios added or dropped, roadmap items whose status changed.
-- **Company object:** his own meeting notes and opportunity briefings are first-party evidence of stated priorities. Cite them as `(internal note, <date>)`; they can support a high cell but never appear in customer-facing deliverables. Contacts already in his graph go first in the contact map.
+- **Company object:** their own meeting notes and opportunity briefings are first-party evidence of stated priorities. Cite them as `(internal note, <date>)`; they can support a high cell but never appear in customer-facing deliverables. Contacts already in their graph go first in the contact map.
 
 ## Step 1 — Company research (four passes)
 
@@ -63,7 +67,7 @@ Never rely on remembered D365 features. The old Release Planner is retired; use 
 
 Capture per feature: name, Roadmap ID (link `https://www.microsoft.com/microsoft-365/roadmap?id=<ID>`), product, AI/agent flag, status, release ring, GA and Preview dates, cloud instances. Roadmap dates are month-level estimates; caveat Preview and In-development items in the Technology column.
 
-## Step 3 — Quisitive play overlay
+## Step 3 — Play overlay
 
 Surface a play only when Step 1 evidence shows the pain it addresses; do not force-fit. Tag each with its stage and sequence Land → Prove → Expand; never open with an Expand play. Healthcare Land plays are full implementations; manufacturing Land plays are fixed-scope assessments or rapid deploys. Pricing is deliberately omitted; tell the user to confirm current pricing internally before quoting.
 
@@ -85,7 +89,7 @@ Show a Pass 1 markdown lattice (pre-trained) and a Pass 2 markdown lattice (afte
 
 **Value Score** = Priority Area Strength × 0.40 + Cell Intensity × 0.35 + Roadmap Match × 0.25, +0.5 for a star. Each factor is 3/2/1 (high/medium/low). Roadmap Match: Launched or Rolling out = 3; In development or Preview with a date = 2; general D365 capability with no roadmap entry = 1. Keep the top 10–12 in score order; Impact and Difficulty are informational, not sort keys.
 
-**Table columns:** Scenario # · Lattice Reference (Row × Column) · Company Initiative (company's own words + source, e.g. "Reduce cost-to-serve 15% (FY25 earnings call)") · Persona · Contact Name · Contact Email · LinkedIn · Warm Path (YouSpot) — internal · I want to… (verb-first task) · Technology (product, feature, Roadmap ID, status, GA date; add "(Play name)" when a Quisitive play applies) · Quisitive Play · Success is when… (measurable) · # Users Impacted · Business Impact / ROI · Est. Annual $ Impact · Calculation Basis · Impact (H/M/L) · Difficulty (L/M/H).
+**Table columns:** Scenario # · Lattice Reference (Row × Column) · Company Initiative (company's own words + source, e.g. "Reduce cost-to-serve 15% (FY25 earnings call)") · Persona · Contact Name · Contact Email · LinkedIn · Warm Path (YouSpot) — internal · I want to… (verb-first task) · Technology (product, feature, Roadmap ID, status, GA date; add "(Play name)" when a playbook play applies) · Play · Success is when… (measurable) · # Users Impacted · Business Impact / ROI · Est. Annual $ Impact · Calculation Basis · Impact (H/M/L) · Difficulty (L/M/H).
 
 **Rules.** Remove any scenario that lacks a lattice cell or a named company initiative. No scenario from a "none" cell. Scenarios per group roughly track that group's density of high cells. Scenario #1 is always a ★ cell from the strongest row and maps to a Land or Prove play where evidence supports it.
 
@@ -119,7 +123,7 @@ Never invent names, emails, or URLs. One contact may serve several scenarios. Wr
 Show in order: Context Block → Pass 1 lattice → roadmap results (by product, with source used) → play overlay → Pass 2 lattice with deltas → candidate pool with scores → contact map → HTML lattice → HTML scenarios table → Excel.
 
 - **Brain note:** last, after the Excel. `Capability Lattice: <Company> YYYY-MM-DD`, 150–250 words: context in two lines (vertical, revenue, ERP/CRM, Microsoft footprint); top 3 company priorities with sources; top 5 scenarios as `LABEL — play — $ (Est.) — Roadmap ID`; contacts by name and title only; warm paths found; source count and run date; the delta since the last lattice, if one exists. Then connect it: find the company object (search first; create it with `domain` only if it is missing) and call `connect_graph_objects(from_object_id=<note>, to_object_id=<company>, connection_type="about")`.
-- **Brand:** all three deliverables use the Quisitive 2026 brand (palette and font in the design spec). Never use AI-generated imagery.
+- **Brand:** all three deliverables use the brand in `references/ORG.md` (roles and defaults there; layout in the design spec). Never use AI-generated imagery.
 - **HTML lattice:** follow `references/html-design-spec.md` exactly.
 - **HTML scenarios table:** white background, Knowing Navy `#0C193A` header with white bold text, cream `#EDEADF` banding, bold Scenario #, Century Gothic. Column tints (light tints of brand colors): Company Initiative cream `#F6F4EE`; contacts green `#EEF7E8` small italic; warm path light blue `#E6F7FB` small italic; $ Impact (bold, right-aligned, tag inline) and Calculation Basis new-blue `#E5EFFD`. Impact: New Blue / Signaling Cyan / Leading Light Blue. Difficulty: Low Growth Green, Medium cream, High Reliable Royal. Show the play as a secondary line under Technology.
-- **Excel** (read the xlsx skill first): Quisitive 2026 brand throughout: Century Gothic, Knowing Navy `0C193A` headers with white text. Tab 1 Lattice heat map (high `005DE8`, medium `00B3E2`, low `9EE0EF`, none white, ★, bold group headers). Tab 2 Scenarios with the same columns; tints Company Initiative `F6F4EE`, contacts `EEF7E8`, warm path `E6F7FB`, Quisitive Play `EDEADF`, $ columns `E5EFFD`. Tab 3 Company Profile (context block as key/value, with an ERP/CRM AI note per group). Tab 4 Source Log (citation, description, URL, date; ZoomInfo and YouSpot calls as rows; roadmap items with `?id=` links; contact accuracy scores).
+- **Excel** (read the xlsx skill first): the ORG.md brand throughout (defaults shown): Century Gothic, Knowing Navy `0C193A` headers with white text. Tab 1 Lattice heat map (high `005DE8`, medium `00B3E2`, low `9EE0EF`, none white, ★, bold group headers). Tab 2 Scenarios with the same columns; tints Company Initiative `F6F4EE`, contacts `EEF7E8`, warm path `E6F7FB`, Play `EDEADF`, $ columns `E5EFFD`. Tab 3 Company Profile (context block as key/value, with an ERP/CRM AI note per group). Tab 4 Source Log (citation, description, URL, date; ZoomInfo and YouSpot calls as rows; roadmap items with `?id=` links; contact accuracy scores).

@@ -93,13 +93,15 @@ skills/<skill>/    one folder per skill, complete and runnable as-is
 docs/              getting started, dashboards
 youspot/           the data source: protocols (any agent), background agents (YouSpot only), design notes
 live/              source for the dashboards
-tools/store.py     the script skills use to save and load data in YouSpot
+tools/            store.py (save and load skill data), brain.py (note registry checks), ci.py (every check)
 build.py           keeps shared files in sync and builds installable packages
 ```
 
 ## Privacy
 
 This repo is public. It never contains names, family, faith, health or financial details, company pricing, or account numbers. Anything personal a skill needs lives in its `profile` record in your YouSpot. Populated files, exports and screenshots are never committed.
+
+This is enforced, not just stated. `python3 tools/ci.py` runs on every pull request and fails on data folders, spreadsheets or exports outside a template folder, stored skill data, YouSpot object IDs, email addresses, phone numbers, long number strings and large dollar amounts.
 
 ## License
 

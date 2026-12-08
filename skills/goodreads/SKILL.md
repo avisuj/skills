@@ -1,19 +1,21 @@
 ---
 name: "goodreads"
-description: Manage the user's Goodreads library from a copy kept in his YouSpot store — incremental refreshes, Audible-to-Goodreads sync, Want to Read additions, keeping exactly five books in Currently Reading, and syncing Read/Currently Reading books into his YouSpot brain as book notes. The stored Read shelf is also the source for "books he has read" in any conversation. Use whenever he mentions Goodreads, Audible, his books, reading list, to-read pile, what he is reading or last read, how many books he has finished, adding a book, what to read next, or his five currently-reading slots, or asks to see his Reading Shelf page. Shelf changes happen only after he confirms the exact batch.
+description: Manage the user's Goodreads library from a copy kept in their YouSpot store — incremental refreshes, Audible-to-Goodreads sync, Want to Read additions, keeping exactly five books in Currently Reading, and syncing Read/Currently Reading books into their YouSpot brain as book notes. The stored Read shelf is also the source for "books the user has read" in any conversation. Use whenever the user mentions Goodreads, Audible, their books, reading list, to-read pile, what the user is reading or last read, how many books the user has finished, adding a book, what to read next, or their five currently-reading slots, or asks to see their Reading Shelf page. Shelf changes happen only after the user confirms the exact batch.
 ---
 
 # Goodreads
 
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The skill package never changes after a run: the library cache lives in the user's YouSpot store, and every run reads it, works on it, and writes back only what changed.
 
-The `profile` record holds his Goodreads profile URL and user id, the slot definitions, the reading plan and the writing-style reference. Read it on every run.
+Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner goodreads` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.
+
+The `profile` record holds their Goodreads profile URL and user id, the slot definitions, the reading plan and the writing-style reference. Read it on every run.
 
 Goodreads has no API and blocks automated tools from shelf pages, so there are two routes:
 - **Profile (read-only):** `web_fetch` of the profile URL, the only page tools may read. It gives shelf counts, the current book and the ratings average; no dates.
-- **Browser:** his signed-in Chrome through the connected Chrome tools, for shelf contents with dates and for confirmed writes. The mechanics are in `references/browser-procedures.md` (put the profile's user id where it says `<user_id>`); read it before any browser step.
+- **Browser:** their signed-in Chrome through the connected Chrome tools, for shelf contents with dates and for confirmed writes. The mechanics are in `references/browser-procedures.md` (put the profile's user id where it says `<user_id>`); read it before any browser step.
 
-`bash` cannot reach goodreads.com. Don't try the RSS feed, Year in Books, or any way around the robots block. If a page shows a sign-in screen, stop and ask him to sign in; never type credentials, use social sign-in buttons, or solve a CAPTCHA.
+`bash` cannot reach goodreads.com. Don't try the RSS feed, Year in Books, or any way around the robots block. If a page shows a sign-in screen, stop and ask them to sign in; never type credentials, use social sign-in buttons, or solve a CAPTCHA.
 
 ## Live page
 
@@ -21,7 +23,7 @@ Goodreads has no API and blocks automated tools from shelf pages, so there are t
 |---|---|
 | [Reading Shelf](https://claude.ai/artifact/AqLJ365mRpVj2hFwSkGhva) | The five slots as spines, shelf counts, finishes by month, ratings, searchable to-read pile |
 
-When he asks to see, open, pull up or share the reading shelf, library or slots, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when he asks for a file, an offline copy or something to attach.
+When the user asks to see, open, pull up or share the reading shelf, library or slots, or asks where it is, give the link and one line on what it shows; don't rebuild it. The page reads the store and brain notes live, so once a run's writes are confirmed it already shows them. Build a file version only when the user asks for a file, an offline copy or something to attach.
 
 ## Every run
 
@@ -41,7 +43,7 @@ Only about 45 of the read books have a date read, so "last book read" is reliabl
 
 ## Refresh (incremental only)
 
-Never do a full refresh unless he asks for one in so many words. If the counts can't be reconciled, report the drift and offer one.
+Never do a full refresh unless the user asks for one in so many words. If the counts can't be reconciled, report the drift and offer one.
 
 1. `library.py status`. If `needs_full_refresh` is true, ask; don't start one.
 2. Fetch the profile; run `library.py compare --read N --to-read N --currently-reading N --dnf N --total N`.
@@ -59,14 +61,14 @@ Never do a full refresh unless he asks for one in so many words. If the counts c
 
 Audible is read-only: never rate, mark finished, or change anything there.
 
-1. **Read incrementally:** page 1 of his Audible library, then `python3 scripts/audible_sync.py compare lines.txt`. Continue to the next page only while `read_next_page` is true. Read all pages only on request. Rating changes on older titles show up only when he asks to recheck Audible.
-2. **Ingest:** `audible_sync.py ingest lines.txt --partial` (without `--partial` it replaces the list; that's for a full read). It matches titles to Goodreads rows, records the ASIN, status and his own rating, and adds unmatched titles as `pending-add`.
+1. **Read incrementally:** page 1 of their Audible library, then `python3 scripts/audible_sync.py compare lines.txt`. Continue to the next page only while `read_next_page` is true. Read all pages only on request. Rating changes on older titles show up only when the user asks to recheck Audible.
+2. **Ingest:** `audible_sync.py ingest lines.txt --partial` (without `--partial` it replaces the list; that's for a full read). It matches titles to Goodreads rows, records the ASIN, status and their own rating, and adds unmatched titles as `pending-add`.
 3. **Stage:** `audible_sync.py diff` writes `data/audible_batch.json`:
    - **add:** Finished → read; Unfinished (including part-listened) → to-read; no read date.
-   - **rate:** his own Audible stars map 1–5 to Goodreads stars (Audible wins where they differ; shown `from -> to`). Never use Audible's average or invent a rating.
-   - **held:** titles in the held categories listed in `profile`, and children's titles. His profile is public, so list these separately and add them only if he says so.
+   - **rate:** their own Audible stars map 1–5 to Goodreads stars (Audible wins where they differ; shown `from -> to`). Never use Audible's average or invent a rating.
+   - **held:** titles in the held categories listed in `profile`, and children's titles. Their profile is public, so list these separately and add them only if the user says so.
    - **conflicts** (for example, finished on Audible but DNF on Goodreads): ask, never decide. **info** (unfinished on Audible, read on Goodreads): leave alone.
-4. **Confirm once per refresh**, in chat, for the exact batch: the counts plus the full lists of adds, rating changes, held titles and conflicts. A standing instruction to sync does not replace this. Work in chunks he can follow.
+4. **Confirm once per refresh**, in chat, for the exact batch: the counts plus the full lists of adds, rating changes, held titles and conflicts. A standing instruction to sync does not replace this. Work in chunks the user can follow.
 5. **Write** in the browser per the procedures file, then `library.py rekey --old a:<ASIN> --new <id> --shelf <shelf>` and `set-shelf --id <id> --shelf <shelf> --rating N`. If a click doesn't take, say so; don't loop.
 6. `mark-refresh --incremental`, Brain sync, save the store.
 
@@ -74,11 +76,11 @@ A title part-listened on Audible is a candidate for a reading slot.
 
 ## Brain sync (YouSpot)
 
-Every book newly on **Read** or **Currently Reading** gets one note in his YouSpot brain, and an existing note whose shelf moved among Currently Reading, Read and Did Not Finish is updated. The brain is private, so no per-batch confirmation: do it, then report. **Never add a book the brain already has.** If YouSpot is unreachable, leave the rows unstamped for the next run and say so in one line.
+Every book newly on **Read** or **Currently Reading** gets one note in their YouSpot brain, and an existing note whose shelf moved among Currently Reading, Read and Did Not Finish is updated. The brain is private, so no per-batch confirmation: do it, then report. **Never add a book the brain already has.** If YouSpot is unreachable, leave the rows unstamped for the next run and say so in one line.
 
 **Adds.**
 1. `library.py brain-pending` lists unstamped read and currently-reading rows with ready-made `name`, `description` and `url`. Placeholder `a:` rows wait for a real id. If the count is 0, say nothing; if it is above 25, show the count and a few titles and ask first.
-2. For each, `query_graph_objects(type="note", name_contains=<first 2–3 title words, no punctuation>, limit=50)`. Match on the url `/book/show/<book_id>`, not the title. The same title and author ("Book by <author>." in the description) under another id is a second listing he already has: treat it as present and mention it. The same title by a different author is a different book.
+2. For each, `query_graph_objects(type="note", name_contains=<first 2–3 title words, no punctuation>, limit=50)`. Match on the url `/book/show/<book_id>`, not the title. The same title and author ("Book by <author>." in the description) under another id is a second listing the user already has: treat it as present and mention it. The same title by a different author is a different book.
 3. Create new ones with `create_graph_object(type="note", name, description, url)` exactly as printed. `create_graph_object` returns an existing object when the name matches, so if another author's note has the same name, use `Book: <Title> (<Author>)`, and confirm each result is new.
 4. `library.py brain-mark --ids ...` for every book confirmed present (created or already there). Leave failures unstamped and name them; don't loop.
 
@@ -91,20 +93,20 @@ Brain sync stamps rows in the cache, so save the store afterwards. Report only w
 Currently Reading holds five books, one per slot. The slots and their themes are in `profile` (and `library_state.json`). `library.py currently` shows the count, free slots, ages and stale books.
 
 - **Under five:** for each free slot, give two candidates and a pick, preferring Want to Read, with why it fits and its length. Rules: at most one heavy grief or trauma book at a time; at least one under 250 pages; no two from the same slot.
-- **Stale** (over 90 days): ask whether to finish it, pause it back to Want to Read, or mark it DNF. Never move a book without his answer.
+- **Stale** (over 90 days): ask whether to finish it, pause it back to Want to Read, or mark it DNF. Never move a book without their answer.
 - **Finished book:** propose a refill next run. "What to read next" means filling open slots, not a list of ten.
-- Choose from what he rated 4–5, his to-read shelf, his goals and context. Use month-in-review's IDP (store records `idp-doc` and `idp-narrative`, read-only) and the reading plan in `profile` for the faith reading plan and the month's themes. The `profile` records the purpose he gave for reading in a hard season; honour it.
+- Choose from what the user rated 4–5, their to-read shelf, their goals and context. Use month-in-review's IDP (store records `idp-doc` and `idp-narrative`, read-only) and the reading plan in `profile` for the faith reading plan and the month's themes. The `profile` records the purpose the user gave for reading in a hard season; honour it.
 
 ## Shelf changes (writes)
 
-Allowed: add to Want to Read; move to Currently Reading; mark Read with a date and a rating he gave; move to Did Not Finish. Never: reviews, status updates, comments, friend or follow actions, deleting books, account settings.
+Allowed: add to Want to Read; move to Currently Reading; mark Read with a date and a rating the user gave; move to Did Not Finish. Never: reviews, status updates, comments, friend or follow actions, deleting books, account settings.
 
-Every change is public, so he confirms first, in chat, for the exact batch (book, author, from → to, why); one yes covers that list in that session. Make each change per the procedures file and re-read the page to confirm. Then `set-shelf` (or `upsert`), `mark-refresh --incremental`, Brain sync, save the store. Propose Want to Read additions when a book fits a goal, a slot gap or something he mentioned; never add one silently.
+Every change is public, so the user confirms first, in chat, for the exact batch (book, author, from → to, why); one yes covers that list in that session. Make each change per the procedures file and re-read the page to confirm. Then `set-shelf` (or `upsert`), `mark-refresh --incremental`, Brain sync, save the store. Propose Want to Read additions when a book fits a goal, a slot gap or something the user mentioned; never add one silently.
 
 ## Answers
 
 - Last book read: `library.py last-read`. Since a date: `library.py finished --since YYYY-MM-DD`. Snapshot: profile counts, current books and their ages, one sentence of meaning.
-- "Has he read X" / weaving in books he has read: use the stored read rows (`library.py find`), not brain notes or memory.
+- "Has the user read X" / weaving in books the user has read: use the stored read rows (`library.py find`), not brain notes or memory.
 - Numbers first; no flattery about volume, no guilt about the to-read pile.
-- Writing in his voice follows the style guide named in `profile`.
+- Writing in their voice follows the style guide named in `profile`.
 - For month-in-review, provide the snapshot: read count, books finished since the last snapshot, current books and ages, slot status, what changed.

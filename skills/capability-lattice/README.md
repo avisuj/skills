@@ -34,4 +34,6 @@ Contacts and internal notes stay out of anything customer-facing.
 
 ## Make it yours
 
-The `profile` record holds your **loaded rates table** (cost per role level), which the dollar estimates use. The lattice's columns, the brand colors and the Microsoft roadmap focus are mine; ask your agent to adapt them if you sell a different stack.
+The `profile` record holds your **loaded rates table** (cost per role level), which the dollar estimates use. 
+
+Company name, brand and roadmap focus come from [`ORG.md`](../shared/ORG.md); edit it for your company.
