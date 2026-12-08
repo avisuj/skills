@@ -45,7 +45,7 @@ Fifteen agents are documented here. The foundation I lead also has agents in You
 |---|---|---|---|
 | **Selling** | | | |
 | [CRM updates](crm-updates.md) | Mon 9 AM | Reconciles target accounts, opportunities and leads against saved CRM views | Every selling skill |
-| [Account nurturing](account-nurturing.md) | Daily 7 AM | Finds dated news at target accounts and drafts a reason to reach out | Lattice, play researcher |
+| [Account nurturing](account-nurturing.md) | Daily 7 AM | Searches recent target-account evidence and briefs up to three verified priorities | Lattice, play researcher |
 | [Network updates](network-updates.md) | Tue 7 AM | Reports verified job moves at target accounts | |
 | [Weekly warm list](weekly-warm-list.md) | Mon 7 AM | Up to three quiet contacts with a real reason to reconnect, with draft DMs | |
 | [Microsoft release updates](microsoft-release-updates.md) | Daily 9 AM | Keeps one copy of Microsoft's roadmap feed and reports Dynamics changes | Lattice (fallback) |

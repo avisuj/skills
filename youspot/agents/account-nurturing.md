@@ -1,40 +1,26 @@
 # Account nurturing
 
-> **Lives in YouSpot only.** Handle `@account-nurturing` · Custom · Daily, 7 AM
+> **Lives in YouSpot only.** Handle `@account-nurturing` · Custom · Daily, 7 AM Central
 
-**Finds timely, specific reasons to reach out to people at your target accounts, and keeps those accounts current in the graph.**
+**Surfaces the developments across your target accounts that need your attention, then preserves useful, verified account context in the graph.**
 
-## Why it exists
+## Scope and ownership
 
-Account news is only useful if it's new, dated and tied to something the buyer is accountable for. This agent does that sweep every morning so outreach starts from a real reason, not a generic check-in.
+[CRM updates](crm-updates.md) owns target-account membership and CRM reconciliation. Account nurturing reads that scope and does not change it. It looks for developments that alter a decision or next step: a material renewal or deal change, a buyer commitment, a near-term deadline or blocker, or an external event that changes the account plan. A finding can matter even when outreach would be inappropriate.
 
 ## Each run
 
-- Works through the target account list in small batches
-- Looks for dated developments since the last run, tied to what the buyer owns
-- Adds missing people, `works_at` links and company context to the graph as it goes, and writes corrections onto records when an earlier run was wrong
-- Drafts the outreach (as an unsent draft, never sent) in your writing style
+1. **Search broadly before opening full records.** Sweep recent CRM changes, linked notes or other connected evidence, and public sources for the target roster. Use small, source- and date-filtered batches and triage from titles, dates and snippets. Do not load the full target group or every company description. Use a bounded name-and-ID roster when available. Otherwise use a dated roster snapshot as a search seed, not as proof of current membership. Never put private CRM data into public search queries.
+2. **Verify only the strongest leads.** Rank by urgency, business impact, actionability and confidence. Verify each shortlisted account’s exact identity and current membership, then check the original dated source and only the account context needed to explain what changed. Check the event date, not just the capture date. A stale CRM capture does not establish the current deal state.
+3. **Deliver the brief first.** Put up to three verified priorities in the YouSpot run result. For each, state what changed, why it matters now, the recommended decision or action, any known deadline, and the source. Reserve enough time to finish the brief even if the sweep is incomplete. Do not depend on email, draft outreach by default, or send outreach.
+4. **Keep useful context, not noise.** After writing the brief, append material, dated, source-backed findings or corrections to the exact company record when useful. Check for duplicates and keep source links. Do not change deal stages, membership or contacts. Run logs are for continuity and deduplication, not business evidence; exclude them, caches and skill-store records from evidence searches.
 
-## Data
+## Coverage and verification
 
-| | |
-|---|---|
-| Reads | Target account list; company and contact records; the web; your connections; your writing-style note |
-| Writes | Company context, contacts, links and corrections; unsent drafts |
-| Delivers | Email, account by account. Nothing worth reporting, nothing sent. |
+Report the roster basis, the accounts and sources actually searched, the time window, and material gaps. Keep accounts searched distinct from accounts verified in depth. Carry unchecked sources or pages forward from the last successful coverage point. A failed, disconnected or incomplete search is not evidence that nothing changed. If the covered sources yielded no qualifying finding, record that without padding the brief.
 
-## Rules it has learned
-
-- Check the publication date: old pages with fresh URLs have fooled earlier runs
-- Never pad. A quiet account is reported as quiet
-- Internal enablement material (pricing, funding programs, concessions) never reaches anything you might send
-- A customer's regulatory trouble is context, never an opener
-- Judgments that are yours (whether to comment publicly on a live account) are flagged, not made
+On the first scheduled run after a change, check whether the agent searched broadly before opening account details, reported its actual coverage, and finished the brief. If it repeatedly cannot cover the roster with the available tools, the proposed fallback is for CRM updates to maintain a compact, dated name-and-ID roster **inside YouSpot** after successful syncs. That is a follow-up option, not part of the current workflow.
 
 ## How the skills use it
 
-Its company context and contacts are what the [capability lattice](../../skills/capability-lattice/) and [play researcher](../../skills/account-play-researcher/) read in their Step 0 ("what the brain already knows").
-
-## Make your own
-
-Needs a target-account group. The rules above are the valuable part; keep them. See [Building your own](README.md#building-your-own).
+The [capability lattice](../../skills/capability-lattice/) and [play researcher](../../skills/account-play-researcher/) read verified company context as a starting point. Use the underlying evidence for material claims, not the agent’s run report. Keep internal enablement material out of customer-facing content, and treat customer regulatory issues as context, never as an opener.
