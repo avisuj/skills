@@ -1,6 +1,6 @@
 # CRM updates
 
-> **Lives in YouSpot only.** Handle `@crm-updates` · Custom · Weekly, Monday 9 AM
+> **Lives in YouSpot only.** Handle `@crm-updates` · Custom · Daily, 9 AM Central · Regular work Mondays only; recovery only on other days
 
 **Keeps target accounts, opportunities, leads and contacts in the graph in step with your CRM's saved views, and reports only what changed.**
 
