@@ -5,6 +5,8 @@ description: Run the user's Month in Review, a 30-day retrospective checked agai
 
 # Month in Review
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The skill package never changes after a run: the archive, the IDP and the obituary live in the user's YouSpot store, and every run reads them and writes back only what changed.
 
 Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner month-in-review` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.
@@ -115,7 +117,7 @@ Archive procedure:
 7. Publish the B4 note.
 8. Point them to [Month in Review](https://claude.ai/artifact/R8qw1jY2D2gNqbqXdLhyrS) in one line; it shows the new month on its next open.
 
-**B4 YouSpot summary note** (Mode B monthly reviews only, at the same moment as archiving, and even if the user declines archiving, unless the user says not to publish).
+**B4 YouSpot summary note** (Mode B monthly reviews only, when the user's request authorizes publishing; declining archiving does not authorize a separate summary write).
 - Name: `Month in Review: <Month YYYY>`. Check first with `query_graph_objects(type="note", name_contains="Month in Review", limit=50)`; `create_graph_object` silently returns an existing match, so never trust it without checking.
 - New: `create_graph_object(type="note", name=..., description=...)`, nothing else. Existing: update only `description` with `set_graph_object_fields`, and only if the user asked to replace or extend that month.
 - Description, 150–250 words in their style: the period and key; the one-line; moved and stalled; the dominant pattern; drift status for each hierarchy domain; goals that changed, with numbers, and how many questions were asked, answered and declined (not the answers); two or three trending numbers; the thing worth naming. Same privacy rules as the archive.

@@ -22,7 +22,7 @@ Every skill that keeps data ships `store_layout.json` (which file maps to which 
 
 ## Every run
 
-1. **Plan.** `python3 scripts/store.py plan store_layout.json <operation>` lists the record prefixes the operation reads and may write. Read the `profile` record on every run.
+1. **Plan.** `python3 scripts/store.py plan store_layout.json <operation>` lists the record prefixes the operation reads and may write. Read the selected skill's profile when required by the operation; apply the exceptions and failure rules in EXECUTION.md.
 2. **Read** in two steps.
    - **List:** `query_graph_objects(type="note", name_contains="skill-store/<skill>/<prefix>", limit=50)`, paging with `offset`. Use exact prefixes, so a query for `idp-doc` doesn't drag in other records. When a response is large, YouSpot cuts each description to about 1,500 characters and marks it `"description_truncated": true`. The cut keeps the name, object_id and `rev`, so the list is enough to plan and to check revs.
    - **Fetch:** for every record whose content the operation needs and whose description was cut, call `get_graph_object(object_id)`; it always returns the full text. A query for a single key (with its `~2`, `~3` parts) usually returns it whole.
@@ -32,7 +32,7 @@ Every skill that keeps data ships `store_layout.json` (which file maps to which 
 3. **Assemble.** `cp -r <skill dir> /tmp/<skill>`, then `store.py assemble store_layout.json <bundle_dir> /tmp/<skill>`. This rebuilds the data files the skill's scripts expect. Files whose records you didn't read are simply absent.
 4. **Work** in `/tmp/<skill>`: run the skill's scripts, or edit the data files directly.
 5. **Split.** `store.py split store_layout.json /tmp/<skill> /tmp/<skill>-out --base <bundle_dir>`. It prints one line per note to write (`update` with its object_id, `create`, or `tombstone`) and saves each new description to a file. Unchanged records are left alone.
-6. **Write.** `update` and `tombstone` → `set_graph_object_fields(object_id, fields={"description": <file content>})`. `create` → `create_graph_object(type="note", name, description)`. Then confirm it is new: create returns an existing note on a name match.
+6. **Write.** Only when the user's request authorizes the specific update, send `update` and `tombstone` through the available update tool and `create` through the available create tool. Verify the current schema first. Then confirm it is new: create may return an existing note on a name match.
 7. **Confirm.** Wait at least 60 seconds after any create, then re-query the written names and check each `rev`. YouSpot's background pass can revert an edit made seconds after a note was created. If a note shows the old `rev`, write it once more. If it is still wrong, tell the user which record failed. Never say data was saved unless the check passed.
 8. **Report** in one line: "Saved to your store: <n> records (<keys>)."
 

@@ -5,6 +5,8 @@ description: Assign a list of accounts to sales regions by headquarters location
 
 # Account Territory Assignment
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The region map (which states belong to which sales region) is in this skill's `profile` record, `skill-store/account-territory-assignment-skill/profile`. Read it at the start of every run. If it can't be read, say so and stop rather than guess the regions.
 
 Read `references/ORG.md` first: it names the company, its verticals, the playbook record and the brand every deliverable uses.

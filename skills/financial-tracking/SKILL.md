@@ -5,6 +5,8 @@ description: Manage the user's Wealth Ledger — the household balance-sheet das
 
 # Wealth Ledger
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md` (what this skill reads and writes), `references/STORAGE.md` (how the store works) and `references/BRAIN.md` (brain notes) before the first step. The skill package never changes after a run: data lives in the user's YouSpot store, and every run reads it, works on it, and writes back only what changed.
 
 Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner financial-tracking` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.

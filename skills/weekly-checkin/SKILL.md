@@ -5,6 +5,8 @@ description: Run the user's Friday Examen as a live, Socratic conversation — t
 
 # Friday Examen
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md` and `references/BRAIN.md` before the first step. This skill keeps no data of its own. Its personal settings live in the `profile` record (`skill-store/weekly-checkin/profile`): the people in their week, the plan's standing points, their faith tradition and how readings and prayers should be given. Read it silently on every run; if it can't be read, say so in one line and run the Examen with neutral defaults.
 
 Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner weekly-checkin` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.

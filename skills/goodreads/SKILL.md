@@ -5,6 +5,8 @@ description: Manage the user's Goodreads library from a copy kept in their YouSp
 
 # Goodreads
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The skill package never changes after a run: the library cache lives in the user's YouSpot store, and every run reads it, works on it, and writes back only what changed.
 
 Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner goodreads` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.

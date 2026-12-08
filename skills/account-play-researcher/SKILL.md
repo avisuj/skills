@@ -5,6 +5,8 @@ description: Research a list of two or more companies, classify each by vertical
 
 # Account Play Researcher
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The plays themselves (what each is, buyer, signals, pricing) live in the shared store record `skill-store/shared/quisitive-plays` (scoring view). Read it at the start of every run; it is the only copy, shared with capability-lattice. If it can't be read, say so and stop, because scoring without the playbook would be invented.
 
 Read `references/ORG.md` first: it names the company, its verticals, the playbook record and the brand every deliverable uses.
