@@ -8,7 +8,7 @@ each note family must look like and which hand-offs exist. This tool checks it.
                                           brain.py name capability-lattice company=Acme date=2026-12-07
   lint     <name> <body_file>            check a note before publishing it: the name matches a
                                           family the caller owns, the body follows the family's
-                                          rules, and nothing forbidden is in it. Exit 1 on errors
+                                          rules, and nothing its owning skill forbids is in it. Exit 1 on errors
   audit    <listing_file> [...]           compare what is in YouSpot with the registry. Input: saved
                                           query_graph_objects results (JSON) or one name per line.
                                           Reports each family's count and newest date, store keys that
@@ -128,11 +128,7 @@ def lint(reg, name, body, owner=None):
         other = [l for l in lines if not any(re.match(p, l) for p in fam['lines'].values())]
         if other:
             warnings.append(f'{len(other)} line(s) match no expected format, e.g. {other[0][:70]!r}')
-    for rule in reg['global_forbidden']:
-        hit = re.search(rule['pattern'], text)
-        if hit:
-            errors.append(f"{rule['why']} (found {hit.group(0)[:40]!r})")
-    for rule in fam.get('forbidden', []):
+    for rule in fam.get('forbidden', []):  # set by the owning skill's contract
         hit = re.search(rule['pattern'], text, re.I)
         if hit:
             errors.append(f"{rule['why']} (found {hit.group(0)[:40]!r})")

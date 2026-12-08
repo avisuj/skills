@@ -1,5 +1,7 @@
 # Storage protocol (skill-store)
 
+> **The one blanket rule:** data is stored in YouSpot and never leaves it for other systems. Working copies assembled under `/tmp` exist only for the run and are never committed, uploaded or synced anywhere else. Deliverables go to the user.
+>
 > **This is the governing spec** (envelope version `ss:1`, implemented by `store.py`). Documents in `youspot/design/` are background; where they differ, this file wins.
 
 A skill's data lives in the user's YouSpot brain as **store notes**, not inside the skill package. The installed skill is code, templates and instructions only, and it never changes after a run. Nothing is repackaged, and there is no **Save skill** step.

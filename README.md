@@ -99,9 +99,9 @@ build.py           keeps shared files in sync and builds installable packages
 
 ## Privacy
 
-This repo is public. It never contains names, family, faith, health or financial details, company pricing, or account numbers. Anything personal a skill needs lives in its `profile` record in your YouSpot. Populated files, exports and screenshots are never committed.
+One rule: **your data is stored in YouSpot and never leaves it for other systems, including this repo.** The repo holds instructions and code only; anything personal a skill needs lives in its `profile` record in your YouSpot, behind your own sign-in. Inside YouSpot, each skill decides what its own notes may contain (the Privacy row in its contract).
 
-This is enforced, not just stated. `python3 tools/ci.py` runs on every pull request and fails on data folders, spreadsheets or exports outside a template folder, stored skill data, YouSpot object IDs, email addresses, phone numbers, long number strings and large dollar amounts.
+The repo side is enforced, not just stated. `python3 tools/ci.py` runs on every pull request and fails on data folders, spreadsheets or exports outside a template folder, stored skill data, YouSpot object IDs, email addresses, phone numbers, long number strings and large dollar amounts.
 
 ## License
 

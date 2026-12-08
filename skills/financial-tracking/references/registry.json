@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Every kind of YouSpot note the skills write or read, and every hand-off between skills. tools/brain.py enforces it: lint checks a note before it is published, audit compares YouSpot against it, contracts checks each CONTRACT.md against it. Edit here first, then run `python3 build.py --sync`. Privacy is set by each owning skill: a family's `privacy` text comes from its owner's CONTRACT.md Privacy row, and lint shows it before every publish.",
+  "about": "Every kind of YouSpot note the skills write or read, and every hand-off between skills. tools/brain.py enforces it: lint checks a note before it is published, audit compares YouSpot against it, contracts checks each CONTRACT.md against it. Edit here first, then run `python3 build.py --sync`. Each owning skill sets its notes' privacy: a family's `privacy` text and `forbidden` patterns come from its owner's CONTRACT.md, and lint applies them before every publish.",
   "kinds": {
     "store": "Raw skill data. Named skill-store/<skill>/<key>; the description is a store.py envelope. Never read as knowledge. Protocol: STORAGE.md",
     "brain": "A dated summary a person reads, published by one skill. Must match a family below and pass `brain.py lint`. Protocol: BRAIN.md",
@@ -8,28 +8,6 @@
     "tag": "A classification object. Objects attach with connection_type tagged_with",
     "system": "Written by YouSpot itself (imports, page watches). Background only. Not linted"
   },
-  "global_forbidden": [
-    {
-      "id": "email",
-      "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
-      "why": "No email addresses in brain notes"
-    },
-    {
-      "id": "phone",
-      "pattern": "(?<!\\d)(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}(?!\\d)",
-      "why": "No phone numbers in brain notes"
-    },
-    {
-      "id": "account_number",
-      "pattern": "(?<![\\d$,.])\\d{9,}(?![\\d,.])",
-      "why": "No account, card or ID numbers"
-    },
-    {
-      "id": "store_envelope",
-      "pattern": "\\{\"ss\":",
-      "why": "Store data never goes into a brain note"
-    }
-  ],
   "families": [
     {
       "id": "store",
@@ -67,7 +45,17 @@
         "to": "company",
         "type": "about"
       },
-      "privacy": "Public research only: no internal-note content, emails or phone numbers. Contacts, if any, by name and title."
+      "privacy": "Public research only: no internal-note content, emails or phone numbers. Contacts, if any, by name and title.",
+      "forbidden": [
+        {
+          "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+          "why": "No email addresses (account-play-researcher contract)"
+        },
+        {
+          "pattern": "(?<!\\d)(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}(?!\\d)",
+          "why": "No phone numbers (account-play-researcher contract)"
+        }
+      ]
     },
     {
       "id": "capability-lattice",
@@ -83,7 +71,17 @@
         "to": "company",
         "type": "about"
       },
-      "privacy": "Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content."
+      "privacy": "Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content.",
+      "forbidden": [
+        {
+          "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+          "why": "No email addresses (capability-lattice contract)"
+        },
+        {
+          "pattern": "(?<!\\d)(?:\\+?1[ .-]?)?\\(?\\d{3}\\)?[ .-]\\d{3}[ .-]\\d{4}(?!\\d)",
+          "why": "No phone numbers (capability-lattice contract)"
+        }
+      ]
     },
     {
       "id": "wealth-ledger",
@@ -96,7 +94,13 @@
         250
       ],
       "starts_with": "^Net worth is \\$",
-      "privacy": "Totals, changes, sources and goal status. No account or card numbers and no per-account identifiers."
+      "privacy": "Totals, changes, sources and goal status. No account or card numbers and no per-account identifiers.",
+      "forbidden": [
+        {
+          "pattern": "(?<![\\d$,.])\\d{9,}(?![\\d,.])",
+          "why": "No account, card or ID numbers (financial-tracking contract)"
+        }
+      ]
     },
     {
       "id": "fitness-dashboard",
@@ -366,5 +370,6 @@
         "month-in-review"
       ]
     }
-  ]
+  ],
+  "rule": "The one blanket rule: data is stored in YouSpot and never leaves it for other systems, including this repo. tools/ci.py enforces the repo side. Everything else about what a note may contain is set by its owning skill."
 }

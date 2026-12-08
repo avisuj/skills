@@ -10,7 +10,8 @@
 5. links      every relative link in the Markdown resolves
 6. privacy    nothing that looks like personal data is in the tracked files
 
-The privacy check is the guard that keeps data out of Git. It blocks: anything under a data/
+The privacy check enforces the one blanket rule on the repo side: data lives in YouSpot and
+never leaves it for other systems, this repo included. It blocks: anything under a data/
 folder; spreadsheets, documents and exports outside a skill's templates/ folder; store-note
 envelopes; YouSpot object IDs; email addresses; phone numbers; long digit runs; dollar amounts of
 ten thousand or more. A file can be exempted from one rule only by listing it, the rule and the reason in ALLOW below.
@@ -53,8 +54,9 @@ try:
                 re.compile(f[k])
         for p in f.get('lines', {}).values():
             re.compile(p)
-    for g in reg['global_forbidden']:
-        re.compile(g['pattern'])
+    for f in reg['families']:
+        for g in f.get('forbidden', []):
+            re.compile(g['pattern'])
     step('registry', True)
 except Exception as e:
     step('registry', False, f'  {e}')

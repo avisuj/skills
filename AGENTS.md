@@ -60,7 +60,7 @@ Other data records start empty. The skill creates them on its first run that sav
 
 ## Changing the repo
 
-- **Never commit personal data.** No names, family, faith, health or financial details, pricing, rates, account numbers, populated exports or screenshots. `data/` folders are gitignored; keep it that way.
+- **The one blanket rule: data is stored in YouSpot and never leaves it for other systems, this repo included.** Never commit names, family, faith, health or financial details, pricing, rates, account numbers, populated exports or screenshots; `data/` folders are gitignored. Inside YouSpot, each skill's contract governs what its notes may contain.
 - `references/STORAGE.md`, `references/BRAIN.md`, `references/registry.json`, `references/ORG.md`, `references/layouts/`, `scripts/store.py` and `scripts/brain.py` inside each skill are **copies**. Edit the originals (`youspot/protocols/`, `tools/`, `skills/shared/ORG.md`, a `store_layout.json`), then run `python3 build.py --sync`.
 - A change to what a skill reads or publishes starts in `youspot/protocols/registry.json` (its families and interfaces), then the skill's `CONTRACT.md`. `python3 tools/brain.py contracts` must pass.
 - Before committing, run `python3 tools/ci.py`. GitHub runs the same checks on every pull request and blocks anything that looks like personal data.
