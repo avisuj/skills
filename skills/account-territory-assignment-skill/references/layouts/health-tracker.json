@@ -1,0 +1,173 @@
+{
+ "files": [
+  {
+   "file": "data/profile.md",
+   "fmt": "text",
+   "key": "profile"
+  },
+  {
+   "file": "data/labs.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "genetics",
+     "path": "genetics"
+    },
+    {
+     "key": "labs",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/fitness.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "monthly-trend",
+     "path": "monthly_trend"
+    },
+    {
+     "key": "weekly-logs",
+     "path": "weekly_logs"
+    },
+    {
+     "key": "oura-summary",
+     "path": "oura"
+    },
+    {
+     "key": "living-plan",
+     "path": "living_plan"
+    },
+    {
+     "key": "fitness",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/oura_withings.json",
+   "fmt": "json",
+   "indent": null,
+   "records": [
+    {
+     "key": "ow-oura-monthly",
+     "path": "oura.monthly"
+    },
+    {
+     "key": "ow-oura-daily",
+     "path": "oura.daily_120"
+    },
+    {
+     "key": "ow-withings",
+     "path": "withings"
+    },
+    {
+     "key": "ow-meta",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/tracker.json",
+   "fmt": "json",
+   "indent": 1,
+   "records": [
+    {
+     "key": "tracker-weeks",
+     "path": "WEEKS"
+    },
+    {
+     "key": "tracker-meta",
+     "rest": true
+    }
+   ]
+  },
+  {
+   "file": "data/supplement_stack.md",
+   "fmt": "text",
+   "key": "supplements"
+  }
+ ],
+ "operations": {
+  "question": {
+   "read": [
+    "profile",
+    "fitness",
+    "monthly-trend",
+    "living-plan",
+    "labs",
+    "supplements"
+   ],
+   "write": []
+  },
+  "labs": {
+   "read": [
+    "profile",
+    "labs",
+    "genetics",
+    "fitness",
+    "supplements"
+   ],
+   "write": [
+    "labs"
+   ]
+  },
+  "supplements": {
+   "read": [
+    "profile",
+    "supplements",
+    "labs"
+   ],
+   "write": [
+    "supplements"
+   ]
+  },
+  "weekly-log": {
+   "read": [
+    "profile",
+    "fitness",
+    "weekly-logs",
+    "tracker-meta",
+    "tracker-weeks"
+   ],
+   "write": [
+    "weekly-logs",
+    "tracker-weeks",
+    "fitness"
+   ]
+  },
+  "refresh": {
+   "read": [
+    "profile",
+    "fitness",
+    "monthly-trend",
+    "weekly-logs",
+    "oura-summary",
+    "living-plan",
+    "ow-oura-monthly",
+    "ow-oura-daily",
+    "ow-withings",
+    "ow-meta",
+    "tracker-meta",
+    "tracker-weeks"
+   ],
+   "write": [
+    "fitness",
+    "monthly-trend",
+    "weekly-logs",
+    "oura-summary",
+    "living-plan",
+    "ow-oura-monthly",
+    "ow-oura-daily",
+    "ow-withings",
+    "ow-meta",
+    "tracker-meta",
+    "tracker-weeks"
+   ]
+  }
+ },
+ "skill": "health-tracker"
+}

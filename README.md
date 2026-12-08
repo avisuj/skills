@@ -12,17 +12,31 @@ Definitions, contracts and code for Avi's custom Claude skills. A skill can be r
 
 ## Layout
 
+Every folder under `skills/` is a complete skill package, exactly as it is installed: instructions, contract, YouSpot store layout, the store tool, and the shared protocols. A session can run a skill straight from its folder with no build step.
+
 ```
-STORAGE.md        how skills keep data in YouSpot (records, envelopes, the run procedure)
-BRAIN.md          how skills read and publish brain notes, the note registry, how the skills feed each other
-tools/store.py    the store tool, copied into every package as scripts/store.py
-build.py          builds dist/<skill>.skill packages
-skills/<skill>/
-  SKILL.md          what the skill does (no personal details)
-  CONTRACT.md       interface, storage contract, brain contract
-  store_layout.json which data file maps to which store record, and what each operation reads and writes
-  scripts/, references/, templates/   (templates/ ships inside the .skill package; build.py zips the whole skill folder)
+STORAGE.md        how skills keep data in YouSpot (records, envelopes, the run procedure)   } edited here,
+BRAIN.md          how skills read and publish brain notes, the note registry                } copied into
+tools/store.py    the store tool                                                            } every skill
+build.py          syncs the shared pieces into each skill folder and builds dist/<skill>.skill
+skills/<skill>/   the complete package
+  SKILL.md                what the skill does and how to run it (no personal details)
+  CONTRACT.md             interface, storage contract, brain contract
+  store_layout.json       which data file maps to which YouSpot store record, and what each operation reads and writes
+  references/STORAGE.md   copy of the root file
+  references/BRAIN.md     copy of the root file
+  references/layouts/     every skill's store_layout.json, for read-only reads of sibling skills' records
+  scripts/store.py        copy of tools/store.py, plus the skill's own scripts
+  templates, other references
 ```
+
+Edit the shared pieces at the root only, then run `python3 build.py --sync`. `python3 build.py --check` fails if any folder has drifted.
+
+## Running a skill from this repo
+
+1. Clone the repo (or read `skills/<skill>/` with the GitHub connector).
+2. Read `skills/<skill>/SKILL.md`, then the files it names (`CONTRACT.md`, `references/STORAGE.md`, `references/BRAIN.md`).
+3. Follow it. The skill reads its `profile` and data records from YouSpot through the user's own OAuth-secured YouSpot connector, so the repo needs no personal data to run.
 
 ## Skills
 
@@ -70,7 +84,7 @@ python3 build.py                 # every skill
 python3 build.py goodreads       # one skill
 ```
 
-Upload `dist/<skill>.skill` in Claude's skill settings. The skill picks up its data from the store the next time it runs.
+Upload `dist/<skill>.skill` in Claude's skill settings, or skip installing and run the skill from its folder (above). The skill picks up its data from the store the next time it runs.
 
 ## Privacy rule for this repo
 
