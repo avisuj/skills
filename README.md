@@ -1,6 +1,6 @@
 # skills
 
-Eight AI agent skills I use every week: three for selling and five for running my life. Copy the repo, connect your own data, and your agent can run them for you.
+Eight AI agent skills I use every week (three for selling, five for running my life), plus the seventeen YouSpot agents that keep their data current in the background. Copy the repo, connect your own data, and your agent can run the skills for you.
 
 **You don't need me to explain any of this.** Point your agent at this repo and ask it. [`AGENTS.md`](AGENTS.md) tells it how to answer questions, set a skill up for you, and run one.
 
@@ -64,6 +64,10 @@ flowchart LR
 
 Each skill folder has its own README: what it's for, what to say, what you get, and what it needs.
 
+## The background agents
+
+Skills run when you ask. Underneath them, seventeen agents run on their own inside YouSpot: they sync the CRM, keep LinkedIn activity and contacts current, watch target accounts and Microsoft's roadmap, and clean up the graph every week. **They live only in YouSpot.** [`agents/`](agents/) has one page per agent saying what it does, when it runs, what it writes, and which skills depend on it, so you and your agent know what's already in the data before a skill reads it.
+
 ## Use them yourself
 
 Short version: **copy the repo, connect YouSpot, then ask your agent to "set up `<skill>` for me."** It will interview you and save your answers to your own YouSpot.
@@ -73,7 +77,8 @@ The full walkthrough, including which connectors each skill needs, is in [docs/g
 ## What's in the repo
 
 ```
-AGENTS.md          how an agent should answer questions, set up and run skills
+AGENTS.md          for your AI agent: how to answer questions, set up and run skills
+agents/            the YouSpot background agents: descriptions only, they run in YouSpot
 skills/<skill>/    one folder per skill, complete and runnable as-is
   README.md          for people: what it does and how to use it
   SKILL.md           for the agent: the instructions

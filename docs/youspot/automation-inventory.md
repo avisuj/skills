@@ -1,5 +1,7 @@
 # YouSpot automation inventory and operating guide
 
+> The current, per-agent description of each automation is in [agents/](../../agents/). This file is the December 2026 review behind it.
+
 This guide documents a December 2026 review of a personal YouSpot workspace. Times are Central. The [knowledge graph and retrieval standard](knowledge-graph-retrieval-standard.md) defines the evidence and identity rules. This guide records which automation owns each job.
 
 ## Active automations
