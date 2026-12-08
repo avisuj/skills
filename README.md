@@ -1,6 +1,6 @@
 # skills
 
-Eight AI agent skills I use every week (three for selling, five for running my life), plus the seventeen YouSpot agents that keep their data current in the background. Copy the repo, connect your own data, and your agent can run the skills for you.
+Eight AI agent skills I use every week (three for selling, five for running my life), plus the YouSpot agents that keep their data current in the background. Copy the repo, connect your own data, and your agent can run the skills for you.
 
 **You don't need me to explain any of this.** Point your agent at this repo and ask it. [`AGENTS.md`](AGENTS.md) tells it how to answer questions, set a skill up for you, and run one.
 
@@ -64,9 +64,17 @@ flowchart LR
 
 Each skill folder has its own README: what it's for, what to say, what you get, and what it needs.
 
-## The background agents
+## YouSpot: where the data lives
 
-Skills run when you ask. Underneath them, seventeen agents run on their own inside YouSpot: they sync the CRM, keep LinkedIn activity and contacts current, watch target accounts and Microsoft's roadmap, and clean up the graph every week. **They live only in YouSpot.** [`agents/`](agents/) has one page per agent saying what it does, when it runs, what it writes, and which skills depend on it, so you and your agent know what's already in the data before a skill reads it.
+Everything the skills read and write is in YouSpot, a personal knowledge graph that any agent can reach through its OAuth-secured connector. [`youspot/`](youspot/) keeps everything about it in one place, split by who can use it:
+
+- [`youspot/protocols/`](youspot/protocols/): the rules **any agent** follows to store skill data and publish summary notes.
+- [`youspot/agents/`](youspot/agents/): fifteen background agents that **live only in YouSpot** and run on a schedule. They sync the CRM, keep LinkedIn activity and contacts current, watch target accounts and Microsoft's roadmap, and clean up the graph weekly. One page each says what it does, when it runs, what it writes, and which skills depend on it.
+- [`youspot/design/`](youspot/design/): background reading on how the setup was audited and tightened.
+
+## The foundation
+
+I also lead a nonprofit that connects college students with professional mentors. None of it lives in this repo. Ask your agent about the foundation (its program, mentoring, volunteering, partnering) with the **Career Compass** connector enabled.
 
 ## Use them yourself
 
@@ -78,12 +86,12 @@ The full walkthrough, including which connectors each skill needs, is in [docs/g
 
 ```
 AGENTS.md          for your AI agent: how to answer questions, set up and run skills
-agents/            the YouSpot background agents: descriptions only, they run in YouSpot
 skills/<skill>/    one folder per skill, complete and runnable as-is
   README.md          for people: what it does and how to use it
   SKILL.md           for the agent: the instructions
   CONTRACT.md        what it reads, writes and hands to other skills
-docs/              how it works: getting started, storage and brain protocols, dashboards, YouSpot design
+docs/              getting started, dashboards
+youspot/           the data source: protocols (any agent), background agents (YouSpot only), design notes
 live/              source for the dashboards
 tools/store.py     the script skills use to save and load data in YouSpot
 build.py           keeps shared files in sync and builds installable packages

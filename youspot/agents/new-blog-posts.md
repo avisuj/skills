@@ -29,7 +29,7 @@ The blog is where I write about what matters most. Having each post in the graph
 
 ## How the skills use it
 
-The [month in review](../skills/month-in-review/) uses your blog as an enrichment source; the saved posts make that easy.
+The [month in review](../../skills/month-in-review/) uses your blog as an enrichment source; the saved posts make that easy.
 
 ## Make your own
 

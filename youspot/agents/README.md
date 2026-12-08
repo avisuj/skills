@@ -27,17 +27,19 @@ YouSpot is a personal knowledge graph: objects joined by typed links (`works_at`
 | Contacts and companies | The people and organizations you deal with | You, [Update Linkedin](update-linkedin.md), [CRM updates](crm-updates.md), [Account nurturing](account-nurturing.md) |
 | LinkedIn connections, posts, reactions | Your network and engagement, from LinkedIn sync, exports and browser captures | YouSpot's integrations, [Update Linkedin](update-linkedin.md) |
 | Web links | Pages saved by the browser extension, including sign-in-only pages such as CRM views | You (extension), [blog watcher](new-blog-posts.md) |
-| Groups and tags | Lists that define scope, such as a target account list or a mentor roster | You, [CRM updates](crm-updates.md) |
+| Groups and tags | Lists that define scope, such as a target account list | You, [CRM updates](crm-updates.md) |
 | Notes | Three kinds: **brain notes** that skills publish, **store notes** (`skill-store/…`) that hold skill data, and **run notes and briefings** that agents write | Skills and agents |
 | Files | Saved documents, such as a copy of the Microsoft roadmap feed | [Microsoft release updates](microsoft-release-updates.md) |
 | Agents and agent traces | The agents themselves, and a trace of every run | YouSpot |
 
 Two rules keep this usable:
 
-- **Store notes are data, not knowledge.** Agents are told to exclude `skill-store/` notes, traces and caches from anything they treat as evidence. Skills read store notes only by exact name ([docs/STORAGE.md](../docs/STORAGE.md)).
+- **Store notes are data, not knowledge.** Agents are told to exclude `skill-store/` notes, traces and caches from anything they treat as evidence. Skills read store notes only by exact name ([protocols/STORAGE.md](../protocols/STORAGE.md)).
 - **Agent run notes and traces are operational.** A skill can use them as background, but never as a source for a fact it states.
 
 ## The agents
+
+Fifteen agents are documented here. The foundation I lead also has agents in YouSpot; they're out of scope for this repo (see [Foundation](../README.md#the-foundation)).
 
 | Agent | When | What it does | Feeds |
 |---|---|---|---|
@@ -46,15 +48,12 @@ Two rules keep this usable:
 | [Account nurturing](account-nurturing.md) | Daily 7 AM | Finds dated news at target accounts and drafts a reason to reach out | Lattice, play researcher |
 | [Network updates](network-updates.md) | Tue 7 AM | Reports verified job moves at target accounts | |
 | [Weekly warm list](weekly-warm-list.md) | Mon 7 AM | Up to three quiet contacts with a real reason to reconnect, with draft DMs | |
-| [Microsoft release updates](microsoft-release-updates.md) | Daily 9 AM | Keeps one copy of Microsoft's roadmap feed and reports Dynamics changes | Lattice (spare copy) |
+| [Microsoft release updates](microsoft-release-updates.md) | Daily 9 AM | Keeps one copy of Microsoft's roadmap feed and reports Dynamics changes | Lattice (fallback) |
 | [LinkedIn topic watch](linkedin-topic-watch.md) | Daily 8 AM | New posts on your selling topics, with suggested comments | |
 | [HR partner post alerts](hr-partner-post-alerts.md) | Fri 7 AM | First-party HR-vendor posts that matter to healthcare workforce leaders | |
 | **LinkedIn presence** | | | |
 | [Update Linkedin](update-linkedin.md) | Daily 7 AM | Keeps your LinkedIn activity in the graph and briefs new people worth knowing | Lattice, play researcher |
 | [LinkedIn manager](linkedin-manager.md) | YouSpot built-in | Drafts your planned posts and reports who engaged | |
-| **Foundation** | | | |
-| [Foundation mentor updates](sujeeth-foundation-updates.md) | Daily 7 AM | Mentor milestones worth a personal note | |
-| [Graduate outcomes listening](graduate-outcomes-listening.md) | Daily 7 AM | Five strong posts on graduate career outcomes, with a writing angle each | |
 | **Life** | | | |
 | [New blog posts](new-blog-posts.md) | When the blog changes | Saves each new post to the graph with full text | Month in review |
 | [Your day](your-day.md) | YouSpot built-in, weekdays | The people who need you today and a note ready to send | |
@@ -64,7 +63,7 @@ Two rules keep this usable:
 | [Connections](brain-connections.md) | Wed 10 AM | Adds missing, evidenced links, including `same_as` for duplicates | Every skill |
 | [Review](brain-maintenance-review.md) | Fri 10 AM | Verifies the week's work and sends the one weekly report | |
 
-Times are US Central and come from the December 2026 schedule review ([docs/youspot/automation-inventory.md](../docs/youspot/automation-inventory.md)). Schedule types and active status were read from YouSpot on 2026-12-07.
+Times are US Central and come from the December 2026 schedule review ([design/automation-inventory.md](../design/automation-inventory.md)). Schedule types and active status were read from YouSpot on 2026-12-07.
 
 ## How the agents feed the skills
 
@@ -79,7 +78,7 @@ flowchart LR
     G --> PR[Play researcher]
     G --> CL[Capability lattice]
     G --> TA[Territory assignment]
-    F -.->|spare| CL
+    F -.->|fallback| CL
     W --> MR[Month in review]
 ```
 
@@ -96,4 +95,4 @@ Most of the custom agents follow the same patterns, learned over a few months of
 
 ## Building your own
 
-These agents depend on your data sources (your CRM views, your target list, your mentor roster), so they don't copy over the way skills do. Use each page as a spec: ask YouSpot's own chat to "set up an agent that…" with the page's purpose, schedule and rules, then point it at your own lists. The maintenance cycle is the most portable piece and the one to start with.
+These agents depend on your data sources (your CRM views, your target list), so they don't copy over the way skills do. Use each page as a spec: ask YouSpot's own chat to "set up an agent that…" with the page's purpose, schedule and rules, then point it at your own lists. The maintenance cycle is the most portable piece and the one to start with.

@@ -6,9 +6,9 @@ You are working in a repo of reusable agent skills. People will point you here a
 
 - `skills/<skill>/` is one complete skill. `README.md` is the human summary. `SKILL.md` is the instructions you follow when running it. `CONTRACT.md` says what it reads, writes and hands to other skills. `store_layout.json` maps its data files to stored records.
 - No personal data lives here. Each user's data lives in **their own YouSpot account** (a personal knowledge graph reached through an MCP connector with OAuth), in two forms:
-  - **Store notes** named `skill-store/<skill>/<key>`: a skill's raw data, written only by `scripts/store.py`. Protocol: [docs/STORAGE.md](docs/STORAGE.md).
-  - **Brain notes** such as `Friday Examen 2026-12-04` or `Account Plays: Acme 2026-12-01`: short dated summaries a person reads. Protocol and the registry of note names: [docs/BRAIN.md](docs/BRAIN.md).
-- `agents/` is not about you. It describes the **YouSpot agents**: scheduled jobs that run inside YouSpot and keep the graph current (CRM sync, LinkedIn, account news, weekly cleanup). They never run from this repo. Read `agents/README.md` to know what is in the graph and who wrote it before a skill relies on it. Each agent's live instructions are its YouSpot `agent` object (`get_graph_object`, or `list_graph_objects(type="agent")`); the page here is a description, and YouSpot wins if they differ.
+  - **Store notes** named `skill-store/<skill>/<key>`: a skill's raw data, written only by `scripts/store.py`. Protocol: [youspot/protocols/STORAGE.md](youspot/protocols/STORAGE.md).
+  - **Brain notes** such as `Friday Examen 2026-12-04` or `Account Plays: Acme 2026-12-01`: short dated summaries a person reads. Protocol and the registry of note names: [youspot/protocols/BRAIN.md](youspot/protocols/BRAIN.md).
+- `youspot/` holds everything about YouSpot. `youspot/protocols/` is for you: the rules any agent follows to read and write it. `youspot/agents/` is not about you: it describes the **YouSpot agents**, scheduled jobs that run inside YouSpot and keep the graph current (CRM sync, LinkedIn, account news, weekly cleanup). They never run from this repo. Read `youspot/agents/README.md` to know what is in the graph and who wrote it before a skill relies on it. Each agent's live instructions are its YouSpot `agent` object (`get_graph_object`, or `list_graph_objects(type="agent")`); the page here is a description, and YouSpot wins if they differ.
 - Every skill reads its `profile` store record first. That record holds everything personal: names, goals, region maps, rates, preferences. If it is missing, the skill is not set up yet.
 
 ## Answering questions
@@ -20,12 +20,14 @@ Answer from the files, and cite the path you used. Good starting points:
 | What a skill does, when to use it | `skills/<skill>/README.md` |
 | Exactly how it behaves | `skills/<skill>/SKILL.md` |
 | What it needs from or gives to other skills | `skills/<skill>/CONTRACT.md` |
-| How data is saved and loaded | `docs/STORAGE.md`, `tools/store.py` |
-| Brain notes, how skills feed each other | `docs/BRAIN.md` |
+| How data is saved and loaded | `youspot/protocols/STORAGE.md`, `tools/store.py` |
+| Brain notes, how skills feed each other | `youspot/protocols/BRAIN.md` |
 | Dashboards | `docs/dashboards.md`, `live/` |
 | Setting up from scratch | `docs/getting-started.md` |
-| What runs automatically in YouSpot, and what it writes | `agents/README.md`, `agents/<agent>.md` |
-| The longer YouSpot design rationale | `docs/youspot/` |
+| What YouSpot is and what's in it | `youspot/README.md` |
+| What runs automatically in YouSpot, and what it writes | `youspot/agents/README.md`, `youspot/agents/<agent>.md` |
+| The longer YouSpot design rationale | `youspot/design/` |
+| The foundation Avi leads | Not in this repo. Use the Career Compass connector |
 
 If the files don't answer it, say so. Don't invent behavior.
 
@@ -56,7 +58,7 @@ Other data records start empty. The skill creates them on its first run that sav
 ## Changing the repo
 
 - **Never commit personal data.** No names, family, faith, health or financial details, pricing, rates, account numbers, populated exports or screenshots. `data/` folders are gitignored; keep it that way.
-- `references/STORAGE.md`, `references/BRAIN.md`, `references/layouts/` and `scripts/store.py` inside each skill are **copies**. Edit `docs/STORAGE.md`, `docs/BRAIN.md`, `tools/store.py` or a `store_layout.json`, then run `python3 build.py --sync`. Run `python3 build.py --check` before committing.
-- A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its brain note name in `docs/BRAIN.md`, and a dashboard entry in `docs/dashboards.md` if it keeps history.
-- Agent pages in `agents/` describe live YouSpot agents. When an agent changes in YouSpot, update its page; never copy an agent's prompt, memory note or run output into the repo (they name people and accounts).
+- `references/STORAGE.md`, `references/BRAIN.md`, `references/layouts/` and `scripts/store.py` inside each skill are **copies**. Edit `youspot/protocols/STORAGE.md`, `youspot/protocols/BRAIN.md`, `tools/store.py` or a `store_layout.json`, then run `python3 build.py --sync`. Run `python3 build.py --check` before committing.
+- A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its brain note name in `youspot/protocols/BRAIN.md`, and a dashboard entry in `docs/dashboards.md` if it keeps history.
+- Agent pages in `youspot/agents/` describe live YouSpot agents. When an agent changes in YouSpot, update its page; never copy an agent's prompt, memory note or run output into the repo (they name people and accounts). Nothing about the foundation goes in the repo.
 - `python3 build.py <skill>` writes an installable `dist/<skill>.skill` for agents that install skills as packages.

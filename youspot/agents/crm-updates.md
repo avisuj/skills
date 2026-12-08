@@ -31,7 +31,7 @@ The CRM is the record of which accounts are in play, but it sits behind a corpor
 
 ## How the skills use it
 
-Defines the target account list and keeps company records current. The [play researcher](../skills/account-play-researcher/), [capability lattice](../skills/capability-lattice/) and [territory assignment](../skills/account-territory-assignment-skill/) all start from those company objects, and the Account Board shows them.
+Defines the target account list and keeps company records current. The [play researcher](../../skills/account-play-researcher/), [capability lattice](../../skills/capability-lattice/) and [territory assignment](../../skills/account-territory-assignment-skill/) all start from those company objects, and the Account Board shows them.
 
 ## Make your own
 

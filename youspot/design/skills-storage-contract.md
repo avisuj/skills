@@ -24,7 +24,7 @@ This contract keeps persistent skill state usable and keeps it out of ordinary B
 
 ## Verification
 
-- **Entity lookup:** Typed lookups for Quisitive and Sujeeth Foundation should resolve to their verified organization records. Open each by ID and check connected evidence.
+- **Entity lookup:** Typed lookups for the user's own organizations should resolve to their verified organization records. Open each by ID and check connected evidence.
 - **Ordinary answer:** Ask a named-organization question in a fresh YouSpot chat. Check that the answer links the canonical record and cites relevant evidence without quoting or citing skill state.
 - **Storage read:** In the owning skill's workflow, verify exact-key lookup against a known valid record. For a multipart format, test one complete case and one missing-part case. Confirm that the incomplete case produces a clear error and no write.
 - **Scope:** An unfiltered search can still surface operational records. Passing the chat checks does not imply the search index is enforcing an exclusion.

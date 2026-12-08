@@ -55,7 +55,11 @@ Never rely on remembered D365 features. The old Release Planner is retired; use 
 - In-scope products only: Dynamics 365 Contact Center, Customer Service, Sales, Field Service, Finance, Supply Chain Management, Project Operations, Commerce, and Finance and Operations cross-app. Business Central, Power Platform, Copilot Studio, and M365 Copilot are out unless asked.
 - Query only the products that match the Step 1 priority areas. Useful filters: `search="agent"` (titles only), `status eq 'Launched'|'Rolling out'|'In development'`, `cloudInstances/any(ci: ci eq 'GCC High')` for regulated customers, GA/Preview dates as `YYYY-MM`. Paginate with `skip` while `hasMore`. Never use Cancelled items.
 - For each feature you will cite, call `get_m365_roadmap_by_id` for full text and confirm status, rings, cloud, and dates.
-- Fallbacks, in order: RSS feed `https://www.microsoft.com/releasecommunications/api/v2/m365/rss` (via `YouSpot:extract_web_page` or `web_fetch`), then `web_search`. If nothing usable returns, label each feature "⚠ not verified against live roadmap".
+- Fallbacks, in order. Always try the live sources first.
+  1. The live RSS feed `https://www.microsoft.com/releasecommunications/api/v2/m365/rss` (via `YouSpot:extract_web_page` or `web_fetch`).
+  2. **YouSpot snapshot.** The `@microsoft-release-updates` YouSpot agent saves the feed daily as the file `m365-roadmap-rss-YYYY-MM-DD.xml` and reports the Dynamics 365 lane items (Roadmap ID, title, status) on its run page. Open the agent with `get_graph_object(name="Microsoft release updates")` and read its newest `agent_trace` and memory note; use the saved file only if `read_file` can open it. Cite each feature as `(YouSpot roadmap snapshot <date>)`, and confirm status by ID with `get_m365_roadmap_by_id` if the connector comes back.
+  3. `web_search`.
+  If nothing usable returns, label each feature "⚠ not verified against live roadmap".
 
 Capture per feature: name, Roadmap ID (link `https://www.microsoft.com/microsoft-365/roadmap?id=<ID>`), product, AI/agent flag, status, release ring, GA and Preview dates, cloud instances. Roadmap dates are month-level estimates; caveat Preview and In-development items in the Technology column.
 

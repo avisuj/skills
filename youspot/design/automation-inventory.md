@@ -1,6 +1,6 @@
 # YouSpot automation inventory and operating guide
 
-> The current, per-agent description of each automation is in [agents/](../../agents/). This file is the December 2026 review behind it.
+> The current, per-agent description of each automation is in [../agents/](../agents/). This file is the December 2026 review behind it. Foundation agents are out of scope for this repo.
 
 This guide documents a December 2026 review of a personal YouSpot workspace. Times are Central. The [knowledge graph and retrieval standard](knowledge-graph-retrieval-standard.md) defines the evidence and identity rules. This guide records which automation owns each job.
 
@@ -20,8 +20,6 @@ This guide documents a December 2026 review of a personal YouSpot workspace. Tim
 | LinkedIn posts: your topic | Daily, 8 AM | Surface noteworthy posts on commercial and technical topics. |
 | HR Partner Post Alerts | Friday, 7 AM | Watch first-party HR vendor posts for developments relevant to healthcare workforce leaders. Email only qualifying findings. |
 | Microsoft release updates | Daily, 9 AM | Record meaningful changes in the Microsoft roadmap feed. |
-| Graduate Outcomes Listening | Daily, 7 AM | Find distinct evidence and writing angles on graduate career outcomes. Use its reporting ledger to prevent repeats. |
-| Sujeeth Foundation updates | Daily, 7 AM | Monitor verified mentor milestones that warrant a personal response. |
 | New posts on blog.avisuj.com | When the site changes | Capture new posts in the Brain and report a short summary. |
 | Your day | Weekdays, from 7 AM | Surface priorities and follow-ups that need the user's attention. |
 

@@ -33,7 +33,7 @@ Account news is only useful if it's new, dated and tied to something the buyer i
 
 ## How the skills use it
 
-Its company context and contacts are what the [capability lattice](../skills/capability-lattice/) and [play researcher](../skills/account-play-researcher/) read in their Step 0 ("what the brain already knows").
+Its company context and contacts are what the [capability lattice](../../skills/capability-lattice/) and [play researcher](../../skills/account-play-researcher/) read in their Step 0 ("what the brain already knows").
 
 ## Make your own
 

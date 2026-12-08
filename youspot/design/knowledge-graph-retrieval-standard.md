@@ -64,7 +64,6 @@ This backlog is intentionally limited to repairs supported by current fields, co
 | Priority | Repair | Safe in-system action | Verification |
 | --- | --- | --- | --- |
 | P0 | Canonical company records with empty descriptions | Draft a concise description from already verified summary, website, topics, and key facts; review before update | Typed name lookup selects the expected company and its linked evidence remains intact |
-| P0 | Foundation organization record with an empty description | Add a reviewed organization and program summary using existing verified fields | Object opens by ID, summary is accurate, and existing connections are preserved |
 | P0 | Apparent duplicate person/source-identity pair | Review `same_as` evidence and merge preview; preserve the source identity if approved | Canonical record retains relevant connections and source evidence |
 | P0 | Conflicting relationship classification | Retain the user classification and document conflicting evidence; do not auto-resolve | Agent response distinguishes confirmed information from conflict |
 | P1 | Brand kits without discoverable context or organization connection | Add a reviewed description and connect the kit to the verified organization and guidance already in the graph | Brand query starts at the kit or organization and reaches supporting notes |

@@ -34,7 +34,7 @@ LinkedIn's sync stores your posts and the reactions to them, but doesn't connect
 
 ## How the skills use it
 
-Its contacts and briefings feed the contact map in the [capability lattice](../skills/capability-lattice/) (contacts already in your graph go first), and the [play researcher](../skills/account-play-researcher/)'s Step 0.
+Its contacts and briefings feed the contact map in the [capability lattice](../../skills/capability-lattice/) (contacts already in your graph go first), and the [play researcher](../../skills/account-play-researcher/)'s Step 0.
 
 ## Make your own
 
