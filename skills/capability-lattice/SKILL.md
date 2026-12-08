@@ -5,6 +5,8 @@ description: Build a Capability Lattice for one company — a function-by-functi
 
 # Capability Lattice
 
+Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
+
 One company in, three deliverables out: an HTML lattice, an HTML Prioritized Scenarios table, and a four-tab Excel workbook. Every scenario must trace to a lattice cell and to an initiative the company itself named; that traceability is what makes the output credible to a customer.
 
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. Read the `profile` record and `skill-store/shared/quisitive-plays` at the start of every run.
@@ -13,7 +15,7 @@ Read `references/ORG.md` first: it names the company, its verticals, the playboo
 
 Every brain note this skill publishes is named with `python3 scripts/brain.py name <family> …` and must pass `python3 scripts/brain.py lint "<name>" <body_file> --owner capability-lattice` before it is written (BRAIN.md steps 2–3). Don't publish a note that fails.
 
-Run all steps in one session. If a connector (ZoomInfo, YouSpot, Microsoft Release Communication Server) is missing, say so in one line, skip what depends on it, and continue.
+The profile and shared playbook are required for a complete lattice: if either cannot be read, stop the full workflow and explain the missing dependency. Other unavailable connectors may produce a clearly labeled partial result, without inventing evidence; never call it a completed lattice if required output or evidence is missing.
 
 ## Live page
 
@@ -33,7 +35,7 @@ Run all steps in one session. If a connector (ZoomInfo, YouSpot, Microsoft Relea
    - `enrich_companies` with `requiredFields`: name, description, employeeCount, revenue, primaryIndustry, industries, city, state, website, ticker, parentName, ultimateParentName, employeeCountByDepartment, departmentBudgets, companyFunding, socialMediaUrls.
    - `account_research` with a framed query for ERP, CRM, and Microsoft footprint (enrich_companies has no tech-stack field). Write "Unknown" rather than guess.
    - `enrich_company_signals` with no type filter (intent, news, scoops). When it disagrees with `account_research`, trust the raw signals; the synthesis lags.
-4. **YouSpot.** `research_company(company=<domain>)` for profile, funding, competitors and recent news. YouSpot has no hiring-signals tool, so hiring by function comes from ZoomInfo `enrich_company_signals` and the careers page. A hiring push is evidence a function is a live priority; freezes or layoffs count against.
+4. **Company context.** Reuse public web and ZoomInfo research for profile, funding, competitors and news. Use YouSpot for relevant private company context; use its company-research tool only if it provides needed information unavailable from those sources. Inspect the current tool schema before calling. Hiring by function can come from ZoomInfo signals and the careers page; a hiring push is evidence a function is a live priority, while freezes or layoffs count against.
 
 ZoomInfo and YouSpot are Tier-2: they corroborate, never count toward the Tier-1 share, and never alone justify a high cell. Where sources disagree on a fact, show both values and flag it.
 
@@ -60,9 +62,9 @@ Never rely on remembered D365 features. The old Release Planner is retired; use 
 - Query only the products that match the Step 1 priority areas. Useful filters: `search="agent"` (titles only), `status eq 'Launched'|'Rolling out'|'In development'`, `cloudInstances/any(ci: ci eq 'GCC High')` for regulated customers, GA/Preview dates as `YYYY-MM`. Paginate with `skip` while `hasMore`. Never use Cancelled items.
 - For each feature you will cite, call `get_m365_roadmap_by_id` for full text and confirm status, rings, cloud, and dates.
 - Fallbacks, in order. Always try the live sources first.
-  1. The live RSS feed `https://www.microsoft.com/releasecommunications/api/v2/m365/rss` (via `YouSpot:extract_web_page` or `web_fetch`).
-  2. **YouSpot snapshot.** The `@microsoft-release-updates` YouSpot agent saves the feed daily as the file `m365-roadmap-rss-YYYY-MM-DD.xml` and reports the Dynamics 365 lane items (Roadmap ID, title, status) on its run page. Open the agent with `get_graph_object(name="Microsoft release updates")` and read its newest `agent_trace` and memory note; use the saved file only if `read_file` can open it. Cite each feature as `(YouSpot roadmap snapshot <date>)`, and confirm status by ID with `get_m365_roadmap_by_id` if the connector comes back.
-  3. `web_search`.
+  1. The live RSS feed `https://www.microsoft.com/releasecommunications/api/v2/m365/rss` using an ordinary web reader.
+  2. Ordinary web search for the relevant roadmap entries.
+  3. **YouSpot snapshot**, only if the public sources are unavailable or insufficient: inspect the latest Microsoft release updates agent trace and memory note, and use its saved file only if readable. Cite the snapshot date and confirm status by ID when possible.
   If nothing usable returns, label each feature "⚠ not verified against live roadmap".
 
 Capture per feature: name, Roadmap ID (link `https://www.microsoft.com/microsoft-365/roadmap?id=<ID>`), product, AI/agent flag, status, release ring, GA and Preview dates, cloud instances. Roadmap dates are month-level estimates; caveat Preview and In-development items in the Technology column.
@@ -116,7 +118,7 @@ Never invent names, emails, or URLs. One contact may serve several scenarios. Wr
 
 ### Warm paths (YouSpot)
 
-`search_connections(query=<name>, company=<company>)` once per unique contact, plus `search_connections(company=<company>, limit=50)` to find anyone else the user knows there. Name and company must both match; otherwise "Possible match — verify". If the result says no LinkedIn data is imported, mark the column "LinkedIn not imported" rather than "no connection". "—" means no known first-degree connection only. Tell the user to delete this column before sharing with a customer or co-sell partner.
+When a warm-path map is needed, first use one company-scoped connection search and reuse the result across contacts. Only make a targeted follow-up when the company result is incomplete or ambiguous and the detail affects the requested output; avoid duplicate lookups. Inspect the tool schema first. Name and company must both match; otherwise "Possible match — verify". If the result says no LinkedIn data is imported, mark the column "LinkedIn not imported" rather than "no connection". "—" means no known first-degree connection only when the search was sufficient; otherwise say "Not checked". Tell the user to delete this column before sharing with a customer or co-sell partner.
 
 ## Step 6 — Outputs
 

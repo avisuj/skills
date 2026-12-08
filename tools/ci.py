@@ -9,6 +9,7 @@
 4. layouts    every store_layout.json plans cleanly with store.py
 5. links      every relative link in the Markdown resolves
 6. privacy    nothing that looks like personal data is in the tracked files
+7. execution policy entrypoints   all skills reference the synced policy
 
 The privacy check enforces the one blanket rule on the repo side: data lives in YouSpot and
 never leaves it for other systems, this repo included. It blocks: anything under a data/
@@ -35,7 +36,7 @@ def run(cmd):
 
 
 def tracked():
-    ok, out = run(['git', 'ls-files'])
+    ok, out = run(['git', 'ls-files', '--cached', '--others', '--exclude-standard'])
     if ok and out:
         return out.splitlines()
     return [os.path.relpath(p, ROOT) for p in glob.glob('**/*', recursive=True) if os.path.isfile(p)]
@@ -73,6 +74,14 @@ for lp in sorted(glob.glob('skills/*/store_layout.json')):
         if not ok:
             bad.append(f'  {lp} {op}: {out.splitlines()[-1] if out else ""}')
 step('layouts', not bad, '\n'.join(bad))
+
+# Each portable skill must load the shared execution policy.
+missing_policy = []
+for path in sorted(glob.glob('skills/*/SKILL.md')):
+    with open(path, encoding='utf-8') as skill:
+        if 'references/EXECUTION.md' not in skill.read():
+            missing_policy.append(path)
+step('execution policy entrypoints', not missing_policy, '\n'.join(missing_policy))
 
 # 5 links
 files = [f for f in tracked() if f.endswith('.md')]

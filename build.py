@@ -28,6 +28,7 @@ def shared_files(name):
     """(source, destination-inside-skill-folder) for every shared piece a package carries."""
     yield os.path.join(ROOT, 'youspot', 'protocols', 'STORAGE.md'), 'references/STORAGE.md'
     yield os.path.join(ROOT, 'youspot', 'protocols', 'BRAIN.md'), 'references/BRAIN.md'
+    yield os.path.join(ROOT, 'youspot', 'protocols', 'EXECUTION.md'), 'references/EXECUTION.md'
     yield os.path.join(ROOT, 'tools', 'store.py'), 'scripts/store.py'
     yield os.path.join(ROOT, 'tools', 'brain.py'), 'scripts/brain.py'
     yield os.path.join(ROOT, 'youspot', 'protocols', 'registry.json'), 'references/registry.json'
