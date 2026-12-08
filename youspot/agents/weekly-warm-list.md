@@ -1,6 +1,6 @@
 # Weekly warm list
 
-> **Lives in YouSpot only.** Handle `@weekly-warm-list` · Custom · Weekly, Monday 7 AM
+> **Lives in YouSpot only.** Handle `@weekly-warm-list` · Custom · Daily, 7 AM Central · Regular work Mondays only; recovery only on other days
 
 **Finds at most three of your quiet contacts with a genuine, timely reason to reconnect, and drafts a warm message for each, with no pitch.**
 
