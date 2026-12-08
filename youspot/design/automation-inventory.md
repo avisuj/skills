@@ -8,7 +8,7 @@ This guide documents a December 2026 review of a personal YouSpot workspace. Tim
 
 | Automation | Cadence | Responsibility |
 | --- | --- | --- |
-| Account nurturing | Daily, 7 AM | Find dated developments at target accounts and propose account-specific next steps. |
+| Account nurturing | Daily, 7 AM | Sweep recent target-account signals, verify the strongest leads, and report up to three priorities with coverage gaps. |
 | Network updates | Tuesday, 7 AM | Report verified job moves affecting people at live target accounts. Record quiet weeks on the run page. |
 | Weekly warm list | Monday, 7 AM | Suggest up to three timely, non-sales reconnects with eligible existing contacts. Draft suggested messages for review. |
 | CRM updates | Monday, 9 AM | Reconcile target accounts and CRM records against current authorized captures. Write results to the run page. |
@@ -57,7 +57,7 @@ Planning, enrichment, and linking runs use no notifications. Friday is the only 
 
 1. When adding or changing an automation, define its trigger, sources, the record or report it owns, its delivery behavior, and what counts as new. Check this inventory for an existing owner first.
 2. Resolve people and companies from an exact saved identity, verify evidence dates, and look for existing links before writing. Preserve source records. Keep operational traces and skill-storage notes out of business evidence. Follow the unattended duplicate rules for scheduled maintenance.
-3. Review the next scheduled runs after a change. On Tuesday, confirm Network updates reports job moves only. On Friday, confirm the partner watch scans since its last successful run and remains silent when nothing qualifies. Verify that Monday's plan feeds Tuesday's batch and Wednesday's link worker, and that Friday distinguishes submitted from verified work. On the next LinkedIn import, verify an existing profile is reused or linked.
+3. Review the next scheduled runs after a change. For Account nurturing, check that broad discovery came before deep verification and that the run result states actual account and source coverage. On Tuesday, confirm Network updates reports job moves only. On Friday, confirm the partner watch scans since its last successful run and remains silent when nothing qualifies. Verify that Monday's plan feeds Tuesday's batch and Wednesday's link worker, and that Friday distinguishes submitted from verified work. On the next LinkedIn import, verify an existing profile is reused or linked.
 4. If coverage drops or a duplicate report appears, inspect the run logs and restore the prior cadence or scope for the affected automation while diagnosing it.
 
 The four maintenance schedules and revised instructions were saved in YouSpot. Seven exact-profile duplicate contact links were verified as an initial pass. The first scheduled cycle and its Friday report still need end-to-end verification.
