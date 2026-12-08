@@ -136,6 +136,8 @@ def lint(reg, name, body, owner=None):
         hit = re.search(rule['pattern'], text, re.I)
         if hit:
             errors.append(f"{rule['why']} (found {hit.group(0)[:40]!r})")
+    if fam.get('privacy'):
+        warnings.append(f"privacy ({fam['owner']}): {fam['privacy']} Check the body against it before publishing")
     if 'connect' in fam:
         c = fam['connect']
         warnings.append(f"after publishing, connect it: {c.get('from', 'note')} → {c.get('to', 'tag')} with connection_type={c['type']!r}")
@@ -273,6 +275,10 @@ def cmd_contracts(args):
             prefix = re.sub(r'\s*\{.*', '', f.get('template', '')).strip()
             if prefix and prefix not in contracts[f['owner']]:
                 problems.append(f"family {f['id']}: owner {f['owner']}/CONTRACT.md never mentions '{prefix}'")
+            if f['kind'] == 'brain' and '| Privacy |' not in contracts[f['owner']]:
+                problems.append(f"family {f['id']}: owner {f['owner']}/CONTRACT.md has no Privacy row (each skill governs its own note privacy)")
+            if f['kind'] == 'brain' and not f.get('privacy'):
+                problems.append(f"family {f['id']}: registry.json has no privacy text (copy it from the owner's Privacy row)")
     for p in problems:
         print('ERROR', p)
     print(f"{'FAIL' if problems else 'ok'}: {len(reg['interfaces'])} interfaces, {len(contracts)} contracts")

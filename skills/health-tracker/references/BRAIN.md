@@ -10,8 +10,9 @@ Load YouSpot with ToolSearch "YouSpot graph object" if its tools are deferred.
 4. **One note per key.** Look up the exact name first. If it exists, use `set_graph_object_fields` (`description` to replace, `append` to extend). Otherwise call `create_graph_object(type="note", name, description)` and confirm the returned object_id is new; it silently returns an existing match.
 5. **Connect it.** If lint prints a `connect` line, make that link with `connect_graph_objects` right after publishing (for example a lattice note `about` its company).
 6. **Publish last.** Publish after the store is saved and the deliverable exists. Report in one line: "Published to your brain: <name>." If it fails, say so once, never claim it saved, and don't loop. The run still counts.
-7. **Stay in your lane.** Write only the families this skill owns (lint enforces this with `--owner`). Never delete or rename a note. Brain notes never contain account or card numbers or store data; anything else a note may hold is set by its owner's contract.
-8. **YouSpot down:** say so in one line and finish what can be finished without it.
+7. **Stay in your lane.** Write only the families this skill owns (lint enforces this with `--owner`). Never delete or rename a note.
+8. **The skill governs privacy.** What a note may contain is set by its owning skill, in the Privacy row of its `CONTRACT.md` (copied into `registry.json`; lint prints it). The protocol adds only what no note may ever hold: account or card numbers, emails, phone numbers and store data.
+9. **YouSpot down:** say so in one line and finish what can be finished without it.
 
 ## Structure, enforced
 

@@ -41,4 +41,5 @@ Invariants: the cache, not the brain, decides what the user has read; shelf chan
 |---|---|
 | Reads | `Book:` notes, only to avoid duplicates and to find a note to update |
 | Publishes | `Book: <Title>` (or `Book: <Title> (<Author>)` on a name clash) for Read and Currently Reading books; shelf updates on existing notes |
+| Privacy | Book facts and shelf status only. This skill sets these limits; `brain.py lint` shows them before every publish |
 | Report | Its own line ("Added to your brain: …") in place of the protocol's one-liner |

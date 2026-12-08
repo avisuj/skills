@@ -30,3 +30,4 @@ Layout: `store_layout.json`. This skill keeps no data; its only record is its se
 |---|---|
 | Reads | The last 3 `Friday Examen` notes; the newest `Month in Review` and `Fitness Dashboard` notes (background only) |
 | Publishes | `Friday Examen YYYY-MM-DD`: the page exactly as delivered (Step 8) |
+| Privacy | The page exactly as the user approved it, personal content included; that is the user's call. Never plan (IDP) text, Step 0 research or scores. This skill sets these limits; `brain.py lint` shows them before every publish |

@@ -47,3 +47,4 @@ Invariants: never replace a `full` month with a thinner one; one method per metr
 | Reads (E0) | `Friday Examen`, `Fitness Dashboard`, `Wealth Ledger Update` notes in the window; `Book:` notes created in the window; the prior `Month in Review` note |
 | Publishes | `Month in Review: <Month YYYY>` when a Mode B review is final (B4). `Year in Review: YYYY` only when the user asks |
 | Body | 150–250 words; see B4. Never the answers to the hard questions, IDP text, or family specifics |
+| Privacy | The summary only. Never the answers to the hard questions, IDP text, Examen text or family specifics. This skill sets these limits; `brain.py lint` shows them before every publish |

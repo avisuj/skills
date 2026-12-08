@@ -28,3 +28,4 @@
 |---|---|
 | Reads | The newest `Territory Assignment` note; company objects for stored HQ locations |
 | Publishes | A `Region: <region>` tag on every matched company object (`tagged_with`; remove a stale `Region:` tag when the region changes), then `Territory Assignment YYYY-MM-DD`: the regional summary as lines (`West: 12 (24.0%)`), then one `Account — Region (HQ City, ST)` line per account. Over 80 accounts, list only International, Unknown and changed accounts, and state the total. If an earlier note from today exists, `append` the new accounts instead of replacing it |
+| Privacy | Account names, regions and HQ city and state only. No input fields (TPID, owners, revenue) and no contact names. This skill sets these limits; `brain.py lint` shows them before every publish |

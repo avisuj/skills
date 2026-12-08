@@ -30,3 +30,4 @@
 | Reads | Per account: company object and its connected notes; the newest `Account Plays`, `Capability Lattice` and matching `Territory Assignment` notes |
 | Publishes | One `Account Plays: <Company> YYYY-MM-DD` per scored account (Other-vertical accounts skipped), connected to the company object with `connect_graph_objects(from_object_id=<note>, to_object_id=<company>, connection_type="about")`. Find the company first; create it with `domain` only if it's missing |
 | Body | 100–200 words: vertical and region; revenue, CRM and ERP; problem statement; every play's score on one line (`Denial 🟩💎 · Care Supply 🟨 · …`); the top play and why; the Pass 1 → Pass 2 delta; source count and run date |
+| Privacy | Public research only: no internal-note content, emails or phone numbers. Contacts, if any, by name and title. This skill sets these limits; `brain.py lint` shows them before every publish |

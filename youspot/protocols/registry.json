@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Every kind of YouSpot note the skills write or read, and every hand-off between skills. tools/brain.py enforces it: lint checks a note before it is published, audit compares YouSpot against it, contracts checks each CONTRACT.md against it. Edit here first, then run `python3 build.py --sync`.",
+  "about": "Every kind of YouSpot note the skills write or read, and every hand-off between skills. tools/brain.py enforces it: lint checks a note before it is published, audit compares YouSpot against it, contracts checks each CONTRACT.md against it. Edit here first, then run `python3 build.py --sync`. Privacy is set by each owning skill: a family's `privacy` text comes from its owner's CONTRACT.md Privacy row, and lint shows it before every publish.",
   "kinds": {
     "store": "Raw skill data. Named skill-store/<skill>/<key>; the description is a store.py envelope. Never read as knowledge. Protocol: STORAGE.md",
     "brain": "A dated summary a person reads, published by one skill. Must match a family below and pass `brain.py lint`. Protocol: BRAIN.md",
@@ -50,7 +50,8 @@
       "require_lines": [
         "summary",
         "account"
-      ]
+      ],
+      "privacy": "Account names, regions and HQ city and state only. No input fields (TPID, owners, revenue) and no contact names."
     },
     {
       "id": "account-plays",
@@ -65,7 +66,8 @@
       "connect": {
         "to": "company",
         "type": "about"
-      }
+      },
+      "privacy": "Public research only: no internal-note content, emails or phone numbers. Contacts, if any, by name and title."
     },
     {
       "id": "capability-lattice",
@@ -80,7 +82,8 @@
       "connect": {
         "to": "company",
         "type": "about"
-      }
+      },
+      "privacy": "Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content."
     },
     {
       "id": "wealth-ledger",
@@ -92,7 +95,8 @@
         150,
         250
       ],
-      "starts_with": "^Net worth is \\$"
+      "starts_with": "^Net worth is \\$",
+      "privacy": "Totals, changes, sources and goal status. No account or card numbers and no per-account identifiers."
     },
     {
       "id": "fitness-dashboard",
@@ -103,7 +107,8 @@
       "words": [
         150,
         250
-      ]
+      ],
+      "privacy": "Scores, body composition and goal status. No lab values, supplement names or medication names."
     },
     {
       "id": "book",
@@ -111,7 +116,8 @@
       "owner": "goodreads",
       "name": "^Book: (?P<title>.+?)(?: \\((?P<author>[^()]+)\\))?$",
       "template": "Book: {title}",
-      "starts_with": "^Book by "
+      "starts_with": "^Book by ",
+      "privacy": "Book facts and shelf status only."
     },
     {
       "id": "friday-examen",
@@ -131,7 +137,8 @@
         "The Reading",
         "The Prayer"
       ],
-      "ends_with": "Amen\\.?\\**\\s*$"
+      "ends_with": "Amen\\.?\\**\\s*$",
+      "privacy": "The page exactly as the user approved it, personal content included; that is the user's call. Never plan (IDP) text, Step 0 research or scores."
     },
     {
       "id": "month-in-review",
@@ -142,14 +149,16 @@
       "words": [
         150,
         250
-      ]
+      ],
+      "privacy": "The summary only. Never the answers to the hard questions, IDP text, Examen text or family specifics."
     },
     {
       "id": "year-in-review",
       "kind": "brain",
       "owner": "month-in-review",
       "name": "^Year in Review: (?P<year>\\d{4})$",
-      "template": "Year in Review: {year}"
+      "template": "Year in Review: {year}",
+      "privacy": "Same as the monthly note."
     },
     {
       "id": "region-tag",

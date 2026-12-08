@@ -31,3 +31,4 @@
 | Reads (Step 0) | The newest `Account Plays: <Company>` note; the newest `Capability Lattice: <Company>` note; the company object with its connected notes and contacts |
 | Publishes | `Capability Lattice: <Company> YYYY-MM-DD`, connected to the company object (`connection_type="about"`; create the company with `domain` only if missing) |
 | Body | 150–250 words: two lines of context; the top 3 company priorities, with sources; the top 5 scenarios as `LABEL — play — $ (Est.) — Roadmap ID`; contacts by name and title only; warm paths found; source count and run date; the delta since the last lattice |
+| Privacy | Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content. This skill sets these limits; `brain.py lint` shows them before every publish |
