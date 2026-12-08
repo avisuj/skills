@@ -1,6 +1,6 @@
 # CRM updates
 
-> **Lives in YouSpot only.** Handle `@crm-updates` · Custom · Weekly, Monday 9 AM
+> **Lives in YouSpot only.** Handle `@crm-updates` · Custom · Daily, 9 AM Central · Regular work Mondays only; recovery only on other days
 
 **Keeps target accounts, opportunities, leads and contacts in the graph in step with your CRM's saved views, and reports only what changed.**
 
@@ -28,6 +28,10 @@ The CRM is the record of which accounts are in play, but it sits behind a corpor
 - A close date passing on a stale capture isn't news: it can't tell whether the deal closed, slipped or moved
 - Never guess a name from an unreadable row; never delete because list membership changed
 - When the capture is stale, name the one fix (re-save the view) instead of repeating the observation
+
+## If the saved views are stale or incomplete
+
+Re-save Opportunities and Leads through the YouSpot extension while signed in to Dynamics. Compare the readable rows with each view's footer. Keep the last complete data rather than assuming missing rows were removed. [Run recovery](run-recovery.md) can pick up work blocked by old captures once both are fresh and complete, if no later sync has already used them.
 
 ## How the skills use it
 

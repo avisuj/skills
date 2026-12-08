@@ -1,6 +1,6 @@
 # Brain maintenance planner
 
-> **Lives in YouSpot only.** Handle `@brain-maintenance-planner` · Custom · Weekly, Monday 10 AM
+> **Lives in YouSpot only.** Handle `@brain-maintenance-planner` · Custom · Daily, 10 AM Central · Regular work Mondays only; recovery only on other days
 
 **Step 1 of 4 in the weekly cleanup: looks at one small page of records and queues sourced work for the next two steps.**
 
@@ -29,6 +29,10 @@ A graph fed by many integrations collects gaps and duplicates. Instead of an exp
 - Never infer a duplicate from a name alone
 - Never queue store notes, caches, traces or private captures
 - If the cursor is unclear, stop rather than reset it
+
+## If the saved boundary disappears
+
+[Run recovery](run-recovery.md) continues only from a prior verified checkpoint with enough recorded IDs to avoid skipping or re-queuing records. Do not start over or advance the cursor by guesswork. A full or deferred queue is a reason to wait; enrichment submission is a separate job.
 
 ## How the skills use it
 

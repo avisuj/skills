@@ -23,6 +23,10 @@ This guide documents a December 2026 review of a personal YouSpot workspace. Tim
 | New posts on blog.avisuj.com | When the site changes | Capture new posts in the Brain and report a short summary. |
 | Your day | Weekdays, from 7 AM | Surface priorities and follow-ups that need the user's attention. |
 
+## Recovery inside YouSpot
+
+Weekly warm list, CRM updates, and Brain maintenance planner can each resume eligible unfinished work on a daily YouSpot schedule from a private checkpoint. The [recovery guide](../agents/run-recovery.md) describes the one-attempt limit and verification steps. Regular work stays on Monday; all other days are recovery-only.
+
 ## Simplifications applied
 
 - **Network updates** now reports job moves only. Account nurturing owns account news, and Weekly warm list owns warm reconnect suggestions. The network report uses the last eight days of job-change evidence and suppresses items it has already reported.

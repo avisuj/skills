@@ -1,6 +1,6 @@
 # Weekly warm list
 
-> **Lives in YouSpot only.** Handle `@weekly-warm-list` · Custom · Weekly, Monday 7 AM
+> **Lives in YouSpot only.** Handle `@weekly-warm-list` · Custom · Daily, 7 AM Central · Regular work Mondays only; recovery only on other days
 
 **Finds at most three of your quiet contacts with a genuine, timely reason to reconnect, and drafts a warm message for each, with no pitch.**
 
@@ -28,6 +28,10 @@ Relationships go quiet without anyone deciding they should. A light connection w
 - Never fill the list for the sake of it; fewer is fine
 - No generic congratulations, no manufactured reasons
 - The contact is the door, not necessarily the buyer
+
+## If a run stops early
+
+[Run recovery](run-recovery.md) can finish a small shortlist from the last verified checkpoint. Reuse completed checks, finish only the missing evidence, and record an explicit conclusion. An interrupted run is incomplete, not quiet. Recovery does not re-email a list or send a LinkedIn DM.
 
 ## How the skills use it
 
