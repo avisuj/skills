@@ -1,6 +1,6 @@
 # Dashboards
 
-Each skill shows its results on a live dashboard: a claude.ai artifact page that reads the viewer's YouSpot store every time it opens. The pages hold no data of their own. Each one is built from source in this repo and published once. After that, a skill only writes to YouSpot, and the page picks up the change on its next open.
+Each skill shows its results on a dashboard built from source in this repo. YouSpot is the authoritative data source. Public Claude artifacts read the viewer's authorized YouSpot store on open; private ChatGPT Pages may present authorized YouSpot snapshots refreshed on a schedule. The repository holds no private dashboard data.
 
 This file has three parts: the dashboards that are required, how each one is designed, and how to rebuild and republish them.
 
@@ -31,7 +31,7 @@ Seven dashboards cover all eight skills. A skill counts as covered when its resu
 | capability-lattice | Account Board |
 | account-territory-assignment-skill | Account Board |
 
-**Sharing.** All seven artifacts are set to public. That's safe because a page carries no data: each viewer sees only what their own YouSpot connector returns. Someone without access to this YouSpot account sees the page with an empty board or a connection message.
+**Sharing.** All seven Claude artifacts are set to public; their ChatGPT Page counterparts must remain private. That's safe because a page carries no data: each viewer sees only what their own YouSpot connector returns. Someone without access to this YouSpot account sees the page with an empty board or a connection message.
 
 ## Shared design
 
@@ -69,7 +69,9 @@ Once the page has drawn, later updates in the same visit only switch the pill to
 - Motion stops when the viewer asks for reduced motion.
 - Focus rings are visible.
 
-**Privacy.** Pages read from YouSpot only when they open. No personal value appears in page source or in this repo. A page that needs a name, such as the Wealth Ledger's household name, reads it from the skill's `profile` record when it loads.
+**Privacy and data ownership.** YouSpot is the authoritative data source and contains private information that the dashboards are intended to present to authorized viewers. Git contains only dashboard source, templates, schemas, build instructions and synthetic examples. Never commit real personal, financial, health, contact, account or other private data, credentials, populated exports or rendered snapshots to Git. Public Claude artifacts must remain data-free at publication and retrieve the authorized viewer's data on open. Private ChatGPT Pages may embed authorized YouSpot data in their rendered dashboard snapshots; they must remain private and must never publish those snapshots to Git or public artifacts. A page that needs a name reads it from the relevant YouSpot record, not from hardcoded source.
+
+**Private ChatGPT deployment.** Maintain exactly the seven dashboards in the inventory above, with a shared Command Center and navigation links. Reuse the original source and preserve the documented design, tabs, filters and behavior. Adapt only the connector integration: retrieve authorized data from YouSpot, assemble records according to the store layouts, and inject the resulting snapshot into the private Page visualization. Refresh weekly on Saturday at 7 p.m. America/Chicago, or on demand. Show the snapshot's actual as-of time; do not label a snapshot live. On retrieval or validation failure preserve the last successful snapshot and mark it stale. Refresh is read-only and must not run the underlying skills, write to YouSpot, or commit private data to Git. Validate rendering and functionality before replacing a working visualization. Do not create additional dashboards unless the inventory is explicitly updated.
 
 ## Dashboard designs
 
