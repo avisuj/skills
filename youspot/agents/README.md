@@ -95,7 +95,7 @@ Most of the custom agents follow the same patterns, learned over a few months of
 
 ## Recovering an interrupted run
 
-A separate Dot automation can [continue an eligible run once from a verified checkpoint](run-recovery.md). It covers Weekly warm list, CRM updates, and Brain maintenance planner without changing their own schedules or delivery settings.
+Weekly warm list, CRM updates, and Brain maintenance planner [resume eligible unfinished work inside YouSpot](run-recovery.md) on their next scheduled run, without an external scheduler.
 
 ## Building your own
 

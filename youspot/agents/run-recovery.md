@@ -1,22 +1,18 @@
 # Recovering interrupted YouSpot runs
 
-A separate Dot automation checks Weekly warm list, CRM updates, and Brain maintenance planner after their Monday runs. Daily checks can pick up a later recovery result or fresh CRM captures. The YouSpot agents keep their existing schedules. This page documents the recovery workflow; nothing in this repo runs it.
+Weekly warm list, CRM updates, and Brain maintenance planner each own their recovery inside YouSpot. They resume eligible unfinished work on their next scheduled run. There is no external scheduler or separate agent that calls them. Their normal schedules and delivery settings are unchanged; recovery results stay on the YouSpot run page.
 
-## When to retry
+## When to resume
 
-1. Find the latest scheduled run for the exact agent. Check how it stopped, its final output, and its last step. A run can be labeled `completed` or `quiet` even if work was interrupted. A genuinely quiet run needs no action. A missing trace alone does not prove failure.
-2. Retry only when the previous run has stopped, the remaining step is known, and a saved checkpoint or verified trace shows what already happened. Check for a newer successful run or an active run first. Do not retry a persistent sign-in, provider limit, or missing-checkpoint blocker.
-3. Reserve one retry per original trace and at most one dispatch per agent in the weekly cycle. Record the reservation privately before calling the same agent. Pass the original trace, the checkpoint, and the unfinished work. The agent must skip completed work and any action whose outcome is uncertain. If the call returns no clear result, check for a matching run before doing anything else; do not send the request again.
-4. Verify the recovery result or updated checkpoint before marking it recovered. If it stops again, keep the checkpoint and do not retry the retry. Notify the owner once for verified recovery or a new blocker they can resolve. Do not send customer messages or repeat email delivery during recovery.
+1. Save a small private checkpoint during the work, with the scheduled run key, the last verified step, the remaining work, and whether any delivery or write was attempted. Give a completed, quiet, incomplete, or blocked outcome explicitly; an unfinished check is not a quiet result.
+2. On the next scheduled run, verify that the checkpoint is still usable and that no later run has finished the work. If there's no trustworthy checkpoint, don't reconstruct or replay an old run.
+3. Record one recovery attempt before doing work against the original checkpoint. Check current state before edits and skip anything already applied. Don't retry a recovery, repeat an uncertain delivery, or start overlapping work.
+4. Verify the remaining work and record the result. If a persistent sign-in, source, quota, or checkpoint problem remains, leave the work blocked instead of replaying it.
 
-## What each agent can resume
-
-| Agent | Safe continuation | Leave it alone when |
+| Agent | Safe continuation | When to stop |
 | --- | --- | --- |
-| [Weekly warm list](weekly-warm-list.md) | Finish the remaining evidence checks for up to three candidates from an existing shortlist. Save a clear result; mark unfinished checks incomplete. | The shortlist cannot be recovered, another run superseded it, or delivery is uncertain. Do not re-email or send DMs. |
-| [CRM updates](crm-updates.md) | Continue a known unfinished sync from fresh, complete inputs. If old captures blocked the sync, resume only when both saved views have been refreshed, their readable counts match the footers, and no later sync has consumed them. | Captures are unchanged, incomplete, or inaccessible. Keep the last complete data. |
-| [Brain maintenance planner](brain-maintenance-planner.md) | Continue one bounded page from a trusted queue checkpoint. A missing boundary is recoverable only if the prior checkpoint and processed IDs establish a safe resume point. | The boundary is still unknown, the queue is full or deferred, or a provider limit has not cleared. Never reset the scan to zero. |
+| [Weekly warm list](weekly-warm-list.md) | Finish the remaining evidence checks for up to three already-shortlisted contacts. Keep the result on the run page; no email or DMs during recovery. | The shortlist is missing or no longer timely, a later run resolved it, or delivery is uncertain. |
+| [CRM updates](crm-updates.md) | Reconcile only the unfinished work. Confirm approved Opportunities and Leads captures are fresh, complete, and not already consumed; check readable rows against view footers. | Data is stale, incomplete, inaccessible, or already reconciled. Keep the last complete set. |
+| [Brain maintenance planner](brain-maintenance-planner.md) | Continue a bounded page from the existing queue. After a missing boundary, resume only when a prior checkpoint and known processed IDs establish where to continue. | The boundary is still unknown, the queue is full or deferred, or a provider limit remains. Never reset the scan to zero. |
 
-## Verify before relying on it
-
-Check an interrupted run with a known checkpoint, a complete quiet run, and a stale or incomplete source. Only the first should trigger a retry. Check that a later wake can verify the result without dispatching again. Keep live schedules, trace and record IDs, captured data, and the retry ledger out of Git. Traces and checkpoints are operational state, not business evidence.
+Verify the next scheduled runs in YouSpot before relying on recovery. Confirm the agent can resume an incomplete checkpoint once, leave a completed quiet run alone, and keep unsafe work blocked. Keep checkpoint contents, trace references, and private inputs out of Git. They are operational state, not business evidence.
