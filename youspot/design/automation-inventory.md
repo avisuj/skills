@@ -25,7 +25,7 @@ This guide documents a December 2026 review of a personal YouSpot workspace. Tim
 
 ## Recovery inside YouSpot
 
-Weekly warm list, CRM updates, and Brain maintenance planner can each resume eligible unfinished work on their next scheduled run from a private checkpoint. The [recovery guide](../agents/run-recovery.md) describes the one-attempt limit and verification steps. Their schedules are unchanged.
+Weekly warm list, CRM updates, and Brain maintenance planner can each resume eligible unfinished work on a daily YouSpot schedule from a private checkpoint. The [recovery guide](../agents/run-recovery.md) describes the one-attempt limit and verification steps. Regular work stays on Monday; all other days are recovery-only.
 
 ## Simplifications applied
 
