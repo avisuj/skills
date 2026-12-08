@@ -1,11 +1,11 @@
 # Recovering interrupted YouSpot runs
 
-Weekly warm list, CRM updates, and Brain maintenance planner each own their recovery inside YouSpot. They resume eligible unfinished work on their next scheduled run. There is no external scheduler or separate agent that calls them. Their normal schedules and delivery settings are unchanged; recovery results stay on the YouSpot run page.
+Weekly warm list, CRM updates, and Brain maintenance planner each own their recovery inside YouSpot. Each has a daily YouSpot schedule at its existing Central time: Weekly warm list at 7 AM, CRM updates at 9 AM, and Brain maintenance planner at 10 AM. Monday remains the only day for regular weekly work. Tuesday through Sunday are recovery-only and exit quietly if there is no eligible checkpoint. There is no external scheduler or separate agent that calls them. Normal delivery settings are unchanged; recovery results stay in YouSpot.
 
 ## When to resume
 
 1. Save a small private checkpoint during the work, with the scheduled run key, the last verified step, the remaining work, and whether any delivery or write was attempted. Give a completed, quiet, incomplete, or blocked outcome explicitly; an unfinished check is not a quiet result.
-2. On the next scheduled run, verify that the checkpoint is still usable and that no later run has finished the work. If there's no trustworthy checkpoint, don't reconstruct or replay an old run.
+2. On an eligible daily run, verify that the checkpoint is still usable and that no later run has finished the work. If there's no trustworthy checkpoint, don't reconstruct or replay an old run.
 3. Record one recovery attempt before doing work against the original checkpoint. Check current state before edits and skip anything already applied. Don't retry a recovery, repeat an uncertain delivery, or start overlapping work.
 4. Verify the remaining work and record the result. If a persistent sign-in, source, quota, or checkpoint problem remains, leave the work blocked instead of replaying it.
 
