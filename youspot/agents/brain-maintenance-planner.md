@@ -1,6 +1,6 @@
 # Brain maintenance planner
 
-> **Lives in YouSpot only.** Handle `@brain-maintenance-planner` · Custom · Weekly, Monday 10 AM
+> **Lives in YouSpot only.** Handle `@brain-maintenance-planner` · Custom · Daily, 10 AM Central · Regular work Mondays only; recovery only on other days
 
 **Step 1 of 4 in the weekly cleanup: looks at one small page of records and queues sourced work for the next two steps.**
 
