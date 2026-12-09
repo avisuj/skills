@@ -9,7 +9,7 @@ Read `references/EXECUTION.md` before task work. Its source, dependency, credit 
 
 One company in, three deliverables out: an HTML lattice, an HTML Prioritized Scenarios table, and a four-tab Excel workbook. Every scenario must trace to a lattice cell and to an initiative the company itself named; that traceability is what makes the output credible to a customer.
 
-Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. Read the `profile` record and `skill-store/shared/quisitive-plays` at the start of every run.
+Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step (and `references/WORKBOOK.md` when saving the workbook). Read the `profile` record and `skill-store/shared/quisitive-plays` at the start of every run.
 
 Read `references/ORG.md` first: it names the company, its verticals, the playbook record and the brand every deliverable uses.
 
@@ -128,6 +128,7 @@ Show in order: Context Block → Pass 1 lattice → roadmap results (by product,
 - **Brand:** all three deliverables use the brand in `references/ORG.md` (roles and defaults there; layout in the design spec). Never use AI-generated imagery.
 - **HTML lattice:** follow `references/html-design-spec.md` exactly.
 - **HTML scenarios table:** white background, Knowing Navy `#0C193A` header with white bold text, cream `#EDEADF` banding, bold Scenario #, Century Gothic. Column tints (light tints of brand colors): Company Initiative cream `#F6F4EE`; contacts green `#EEF7E8` small italic; warm path light blue `#E6F7FB` small italic; $ Impact (bold, right-aligned, tag inline) and Calculation Basis new-blue `#E5EFFD`. Impact: New Blue / Signaling Cyan / Leading Light Blue. Difficulty: Low Growth Green, Medium cream, High Reliable Royal. Show the play as a secondary line under Technology.
+- **Save the workbook to YouSpot:** right after the Excel is built and checked, and only when the user's request authorizes saving, follow STORAGE.md with operation `save-workbook`: read existing `workbook/` records, `cp -r` the skill to `/tmp/capability-lattice`, run `python3 scripts/workbook_to_record.py <xlsx> "<Company>" <YYYY-MM-DD> /tmp/capability-lattice`, then `store.py split … --base` and write the changed record. A re-run for the same company replaces the record (rev goes up), which is what refreshes the Account Board. Full worked steps and gotchas: `references/WORKBOOK.md`. Contact emails stay in the workbook record (private store), never in the brain note. Confirm after 60 seconds.
 - **Excel** (read the xlsx skill first): the ORG.md brand throughout (defaults shown): Century Gothic, Knowing Navy `0C193A` headers with white text. Tab 1 Lattice heat map (high `005DE8`, medium `00B3E2`, low `9EE0EF`, none white, ★, bold group headers). Tab 2 Scenarios with the same columns; tints Company Initiative `F6F4EE`, contacts `EEF7E8`, warm path `E6F7FB`, Play `EDEADF`, $ columns `E5EFFD`. Tab 3 Company Profile (context block as key/value, with an ERP/CRM AI note per group). Tab 4 Source Log (citation, description, URL, date; ZoomInfo and YouSpot calls as rows; roadmap items with `?id=` links; contact accuracy scores).
 
 ## Step 7 — Validate and finish

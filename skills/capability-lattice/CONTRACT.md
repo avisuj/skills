@@ -17,12 +17,14 @@
 
 | Key | Source | Format |
 |---|---|---|
+| `workbook/<slug>` | `data/workbooks.json` | json: `{slug, company, date, sheets:{tab:rows}}`, written by `scripts/workbook_to_record.py` after the Excel is built |
 | `profile` | `data/profile.md` | text: the loaded-rates reference table (its name, and the rate per role level) and any team-specific rules |
 | `shared/quisitive-plays` | maintained by hand (see the repo README) | text: this skill uses the overlay view |
 
 | Operation | Reads | May write |
 |---|---|---|
 | `run` | profile, shared/quisitive-plays | nothing in the store |
+| `save-workbook` | workbook/ (existing company records) | `workbook/<company-slug>`: the finished Excel as JSON (tabs of text rows), one record per company, replaced on each re-run |
 
 ## Brain contract
 
