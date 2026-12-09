@@ -7,6 +7,7 @@
 2. registry   registry.json parses and every pattern compiles
 3. contracts  both sides of every hand-off are declared (brain.py contracts)
 4. layouts    every store_layout.json plans cleanly with store.py
+   tests      unit tests for store.py and brain.py (tests/)
 5. links      every relative link in the Markdown resolves
 6. privacy    nothing that looks like personal data is in the tracked files
 7. execution policy entrypoints   all skills reference the synced policy
@@ -82,6 +83,9 @@ for path in sorted(glob.glob('skills/*/SKILL.md')):
         if 'references/EXECUTION.md' not in skill.read():
             missing_policy.append(path)
 step('execution policy entrypoints', not missing_policy, '\n'.join(missing_policy))
+
+# 4b tests
+step('tests', *run([sys.executable, '-W', 'ignore', '-m', 'unittest', 'discover', '-s', 'tests']))
 
 # 5 links
 files = [f for f in tracked() if f.endswith('.md')]

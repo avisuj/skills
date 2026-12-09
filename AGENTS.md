@@ -41,7 +41,7 @@ When asked to "set up <skill> for me":
 2. Read the skill's `README.md` ("Make it yours"), `SKILL.md` and the `profile` row of `CONTRACT.md`. Together they say what the profile must hold.
 3. Check whether `skill-store/<skill>/profile` already exists (`query_graph_objects(type="note", name_contains="skill-store/<skill>/profile")`). If it does, show it and ask what to change.
 4. Interview the person, a few questions at a time. Don't ask for anything the skill doesn't use. Never ask for account numbers, passwords or ID numbers.
-5. Write their answers as markdown to `data/profile.md` in a working copy of the skill folder, then follow STORAGE.md: `python3 scripts/store.py split store_layout.json <work_dir> <out_dir>`, create the note it lists, wait, and confirm it reads back.
+5. Write their answers as markdown to `data/profile.md` in a working copy of the skill folder, then follow STORAGE.md: `python3 scripts/store.py split store_layout.json <work_dir> <out_dir> --new` (or `--base <bundle_dir>` if the record already exists), create the note it lists, wait, and confirm it reads back.
 6. Check dependencies and say what's missing:
    - account-play-researcher and capability-lattice need `skill-store/shared/quisitive-plays` (their playbook). See `skills/shared/README.md`.
    - weekly-checkin and goodreads read the development plan (`idp-doc`, `idp-narrative`) from month-in-review's store. Set up month-in-review first.
