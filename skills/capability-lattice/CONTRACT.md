@@ -32,3 +32,7 @@
 | Publishes | `Capability Lattice: <Company> YYYY-MM-DD`, connected to the company object (`connection_type="about"`; create the company with `domain` only if missing) |
 | Body | 150–250 words: two lines of context; the top 3 company priorities, with sources; the top 5 scenarios as `LABEL — play — $ (Est.) — Roadmap ID`; contacts by name and title only; warm paths found; source count and run date; the delta since the last lattice |
 | Privacy | Public research plus contacts by name and title. No emails, phone numbers, playbook prices or internal-note content. This skill sets these limits; `brain.py lint` shows them before every publish |
+
+## Acceptance gate
+
+Before declaring COMPLETE, verify the context block, both lattice passes and delta, eight-source minimum and Tier-1 share, live roadmap lookup and detail verification (or documented fallback), play overlay, candidate pool and score ordering, contact search and enrichment attempts, warm-path lookup, and all three readable artifacts. Check 6–8 rows, seven fixed columns, all starred cells represented in 10–12 ranked scenarios, initiative and source traceability, required scenario columns, calculation arithmetic, four required workbook tabs, and privacy separation. A documented exhausted contact search may yield an empty contact field; do not invent a buyer. Publication is separately authorized. Record each check in the private execution ledger.
