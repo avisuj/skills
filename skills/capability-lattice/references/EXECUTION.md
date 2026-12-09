@@ -30,3 +30,19 @@ Use ordinary web search and page reading for public research where available. Re
 ## Writes and completion
 
 Analysis or a request to inspect does not by itself authorize creating, changing or publishing records. A request to save, log, update or publish authorizes the corresponding scoped write; follow any more specific confirmation requirement in the skill and host. If authorization is unclear, prepare the result and ask before writing. Read before writing, preserve privacy and lint brain notes as the storage and brain protocols require. Report whether writes were confirmed; do not claim a completed save without verification.
+
+## Execution continuity and terminal gate
+
+An invocation authorizes the entire requested operation within existing permission boundaries. Before task work, derive a checklist of mandatory and conditional requirements from the selected contract and skill. Maintain a private execution ledger with requirement IDs, status (pending, running, satisfied, blocked, not applicable), evidence references, artifact locations, validation results, failed attempts and remaining fallbacks. Record the source commit and operation scope. Keep run data in the host's authorized private working context; never commit it or create new persistent YouSpot records without authorization.
+
+On a continuation request, recover the ledger and existing artifacts from the prior run or reconstruct it from available conversation and files. Verify the current source when required; re-run only steps affected by changed instructions, stale evidence or invalid artifacts. Do not restart successful work merely because a new turn begins. If prior state is inaccessible, disclose that limitation and recover what is available.
+
+A tool error is not a terminal blocker. Inspect the error, try the documented fallback sequence and equivalent permitted capabilities, and record each outcome. Do not retry identical persistent failures or bypass permissions, privacy or credit constraints. Continue independent work even if another requirement is blocked, except where a skill explicitly prohibits dependent work without a prerequisite. A publishing approval boundary does not block authorized preparation or validation.
+
+Before a terminal response, reconcile every requirement with the ledger. Validate actual artifacts (existence, readability, required structure and content), source coverage, calculations and privacy. A successful tool call or generated file alone is not evidence of contract compliance. Do not ask the user to continue already authorized work. Use these terminal states:
+
+- COMPLETE: all mandatory requirements for the authorized operation are satisfied and validated.
+- AWAITING APPROVAL: all authorized work is validated; only a specifically restricted action remains.
+- BLOCKED: a mandatory requirement remains unsatisfied after permitted alternatives are exhausted, or requires user intervention. Deliver independently useful validated work and identify the exact requirement, attempts and next action.
+
+PARTIAL is an intermediate state, not a reason to stop while authorized work remains possible. If a host limit forces termination, preserve available private state and report BLOCKED with the precise limit and remaining checklist. Optional missing evidence or a documented no-result outcome does not by itself prevent completion.
