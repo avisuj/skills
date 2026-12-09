@@ -4,6 +4,21 @@
    "file": "data/profile.md",
    "fmt": "text",
    "key": "profile"
+  },
+  {
+   "file": "data/workbooks.json",
+   "fmt": "json",
+   "records": [
+    {
+     "each": "slug",
+     "key": "workbook/{slug}",
+     "path": "workbooks"
+    },
+    {
+     "key": "workbooks-rest",
+     "rest": true
+    }
+   ]
   }
  ],
  "operations": {
@@ -12,6 +27,14 @@
     "profile"
    ],
    "write": []
+  },
+  "save-workbook": {
+   "read": [
+    "workbook/"
+   ],
+   "write": [
+    "workbook/"
+   ]
   }
  },
  "skill": "capability-lattice"
