@@ -67,3 +67,7 @@ Other data records start empty. The skill creates them on its first run that sav
 - A new skill needs `README.md`, `SKILL.md`, `CONTRACT.md` and `store_layout.json`, a row in the root README's table, its note families and hand-offs in `youspot/protocols/registry.json` (and the summary table in `BRAIN.md`), and a dashboard entry in `docs/dashboards.md` if it keeps history, and a **Privacy** row in its contract saying what its notes may contain. Each skill governs its own privacy; `brain.py contracts` fails without it.
 - Agent pages in `youspot/agents/` describe live YouSpot agents. When an agent changes in YouSpot, update its page; never copy an agent's prompt, memory note or run output into the repo (they name people and accounts). Nothing about the foundation goes in the repo.
 - `python3 build.py <skill>` writes an installable `dist/<skill>.skill` for agents that install skills as packages.
+
+### Completion discipline
+
+Use the execution ledger and terminal gate in EXECUTION.md for every invocation. On continuation, recover prior state and finish outstanding requirements before returning. A request for a pull request authorizes a scoped feature branch, not a direct write to main.
