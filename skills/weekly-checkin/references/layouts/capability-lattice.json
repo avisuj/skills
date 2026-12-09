@@ -24,9 +24,12 @@
  "operations": {
   "run": {
    "read": [
-    "profile"
+    "profile",
+    "workbook/"
    ],
-   "write": []
+   "write": [
+    "workbook/"
+   ]
   },
   "save-workbook": {
    "read": [
