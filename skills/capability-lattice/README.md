@@ -19,7 +19,7 @@ I run it on the account that came out on top in the [play researcher](../account
 - A **company context block**: industry, revenue, size, ERP and CRM, Microsoft footprint, live signals, top three priorities with sources
 - The **lattice**: business functions down the side, AI capability areas across the top, each cell rated high / medium / low, with ★ where a roadmap feature exists
 - A **prioritized scenarios** table: who it's for, what they want to do, the D365 feature and its roadmap ID, the matching play, impact, difficulty, an estimated dollar value with how it was calculated, and buyer contacts
-- An Excel workbook with the same content (start from the blank [template](templates/capability-lattice-template.xlsx))
+- The complete structured YouSpot store record, published after scenario validation. A summary note and Excel workbook are optional on request (start Excel from the blank [template](templates/capability-lattice-template.xlsx)).
 - A dated `Capability Lattice` note in your YouSpot, connected to the company
 
 Contacts and internal notes stay out of anything customer-facing.
