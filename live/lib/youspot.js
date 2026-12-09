@@ -130,7 +130,7 @@ window.YS = (() => {
         if (s === sig) return; sig = s;
         onState({ code: 'loading', count: need.length });
         const envs = (await pool(need, 6, o => fullDesc(m, o, 7 * DAY))).map(envOf);
-        onData(records(envs), { at, count: need.length });
+        onData(records(envs), { at, count: need.length, objs: need.map(o => ({ id: o.object_id, key: keyOf(o) })) });
       } catch (e) { onState(e.code ? e : { code: 'bad_data', message: String(e.message || e) }); }
     }, onState);
   }

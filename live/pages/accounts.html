@@ -33,6 +33,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}td.d{white-space:nowrap;colo
 details>summary{cursor:pointer;color:var(--sig);font-size:14px;min-height:32px}details p{white-space:pre-wrap;font-size:14px;max-width:80ch}
 a{color:inherit}button,summary{font:inherit}summary:focus-visible,a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .empty{padding:36px;border:1px dashed var(--line);border-radius:8px;color:var(--mute)}
+.del{margin-top:8px}.dbtn{font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.dbtn:hover{border-color:#c0392b;color:#c0392b}.dbtn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}.dbtn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.derr{color:#c0392b;font-size:13px;margin-top:4px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <section class="band">
@@ -58,7 +59,65 @@ a{color:inherit}button,summary{font:inherit}summary:focus-visible,a:focus-visibl
 <script>/*__YS_LIB__*/</script>
 <script>{
 const $ = id => document.getElementById(id), E = YS.esc;
-const got = { plays: null, lattice: null, terr: null };
+const got = { plays: null, lattice: null, terr: null, wb: null };
+let wbIds = {}, canDelete = false, pending = null, busy = null; const gone = new Set(), errs = {};
+const csvReg = [];
+async function csvDownload(i, btn) {
+  const x = csvReg[i]; if (!x) return;
+  const dl = await claude.use('downloads');
+  if (!dl) return;
+  const cell = c => '"' + String(c ?? '').replace(/"/g, '""') + '"';
+  const text = '﻿' + x.rows.map(r => r.map(cell).join(',')).join('\r\n');
+  const name = (x.co + ' - ' + x.tab).replace(/[^\w .-]+/g, '').trim() + '.csv';
+  const old = btn.textContent;
+  try { await dl.save({ filename: name, data: text }); btn.textContent = 'Saved'; }
+  catch (e) { btn.textContent = e && e.code === 'declined' ? old : 'Couldn’t save'; }
+  setTimeout(() => { btn.textContent = old; }, 2500);
+}
+function wbHtml(w) {
+  const tabs = Object.entries(w.sheets || {}).map(([t, rows]) => `<details style="margin:6px 0 6px 12px"><summary>${E(t)} (${rows.length} rows)</summary><p style="margin:6px 0"><button type="button" class="dbtn" data-csv="${csvReg.push({ co: w.company, tab: t, rows }) - 1}">Download CSV</button></p><div class="scroll"><table><tbody>${rows.map((r, i) => '<tr>' + r.map(c => i ? `<td>${E(c)}</td>` : `<th>${E(c)}</th>`).join('') + '</tr>').join('')}</tbody></table></div></details>`).join('');
+  return `<details><summary>Workbook (${E(fmt(w.date))})</summary>${tabs}</details>`;
+}
+function prune() {
+  got.plays = got.plays.filter(n => !gone.has(n.id));
+  got.lattice = got.lattice.filter(n => !gone.has(n.id));
+  for (const k of Object.keys(got.wb)) { const ids = wbIds[k] || []; if (ids.length && ids.every(i => gone.has(i))) delete got.wb[k]; }
+}
+function idsFor(co) {
+  const mine = (list, pre) => list.filter(n => { const s = split(n, pre); return s && s.co === co; }).map(n => n.id);
+  const wb = Object.entries(got.wb).filter(([, v]) => v.company === co).flatMap(([k]) => wbIds[k] || []);
+  return [...new Set([...mine(got.plays, 'Account Plays:'), ...mine(got.lattice, 'Capability Lattice:'), ...wb])].filter(i => !gone.has(i));
+}
+function delUi(co) {
+  if (!canDelete) return '';
+  const ids = idsFor(co); if (!ids.length) return '';
+  const err = errs[co] ? `<div class="derr" role="alert">${E(errs[co])}</div>` : '';
+  if (busy === co) return `<div class="del"><button type="button" class="dbtn" disabled>Deleting…</button></div>`;
+  if (pending === co) return `<div class="del" role="group"><span class="small">Delete all ${ids.length} stored item${ids.length > 1 ? 's' : ''} for ${E(co)}?</span> <button type="button" class="dbtn danger" data-act="yes" data-co="${E(co)}">Yes, delete</button> <button type="button" class="dbtn" data-act="no">Cancel</button>${err}</div>`;
+  return `<div class="del"><button type="button" class="dbtn" data-act="ask" data-co="${E(co)}">Delete reports</button>${err}</div>`;
+}
+const stillThere = p => {
+  let o = p;
+  if (o && Array.isArray(o.content) && !o.object) o = o.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  if (typeof o === 'string') { try { o = JSON.parse(o); } catch { return true; } }
+  return !!(o && o.object && !o.object.deleted && !o.error);
+};
+async function removeAccount(co) {
+  const m = await YS.mcp(); if (!m) { errs[co] = 'YouSpot isn’t connected in this view.'; pending = null; draw(); return; }
+  const ids = idsFor(co); busy = co; delete errs[co]; draw();
+  let failed = 0;
+  for (const id of ids) {
+    try {
+      await m.callTool('YouSpot', 'delete_graph_object', { object_id: id });
+      let alive = true;
+      try { const r = await m.callTool('YouSpot', 'get_graph_object', { object_id: id }, { cache: { staleTime: 0, gcTime: 0, refresh: true } }); alive = stillThere(r.payload); } catch { alive = false; }
+      if (alive) failed++; else gone.add(id);
+    } catch (e) { failed++; }
+  }
+  busy = null; if (!failed) pending = null;
+  if (failed) errs[co] = `${failed} of ${ids.length} items weren’t deleted. Try again.`;
+  await YS.refresh(); draw();
+}
 const split = (n, pre) => { const m = new RegExp('^' + pre + '\\s*(.*?)\\s+(\\d{4}-\\d{2}-\\d{2})$').exec(n.name); return m ? { co: m[1], date: m[2] } : null; };
 const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }); };
 const link = n => /^https:\/\//.test(n.url || '') ? ` <a class="small" href="${E(n.url)}">open in YouSpot</a>` : '';
@@ -74,17 +133,19 @@ function topPlay(text) {
   const m = /Top play[^:]*:?\s*([^.\n]+)/i.exec(text || ''); return m ? m[1].trim() : '';
 }
 function draw() {
-  if (got.plays == null || got.lattice == null || got.terr == null) return;
+  if (got.plays == null || got.lattice == null || got.terr == null || got.wb == null) return;
+  prune(); csvReg.length = 0;
   const cos = new Map();
   const add = (n, pre, kind) => { const s = split(n, pre); if (!s) return; const c = cos.get(s.co) || { co: s.co }; if (!c[kind] || c[kind].date < s.date) c[kind] = { ...s, n }; cos.set(s.co, c); };
   got.plays.forEach(n => add(n, 'Account Plays:', 'plays'));
   got.lattice.forEach(n => add(n, 'Capability Lattice:', 'lattice'));
-  const rows = [...cos.values()].sort((a, b) => ((b.plays || b.lattice).date).localeCompare((a.plays || a.lattice).date));
-  $('nums').innerHTML = [[rows.length, 'accounts'], [got.plays.length, 'play scorings'], [got.lattice.length, 'lattices']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  Object.values(got.wb).forEach(w => { const c = cos.get(w.company) || { co: w.company }; c.wb = w; cos.set(w.company, c); });
+  const rows = [...cos.values()].sort((a, b) => ((b.plays || b.lattice || b.wb).date).localeCompare((a.plays || a.lattice || a.wb).date));
+  $('nums').innerHTML = [[rows.length, 'accounts'], [got.plays.length, 'play scorings'], [new Set([...got.lattice.map(n => { const s = split(n, 'Capability Lattice:'); return s ? s.co + '|' + s.date : n.id; }), ...Object.values(got.wb).map(w => w.company + '|' + w.date)]).size, 'lattices']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
   $('title').textContent = rows.length ? `${rows.length} account${rows.length > 1 ? 's' : ''} on the board` : 'The board is empty so far';
   $('sub').textContent = rows.length ? 'Newest work first. Open a row to read the note.' : 'Scored accounts and lattices appear here as soon as the skills publish them.';
   $('board').innerHTML = rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>Region</th><th>Plays scored</th><th>Top play</th><th>Lattice</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td><span class="co">${E(r.co)}</span>${r.plays ? `<details><summary>Play note</summary><p>${E(r.plays.n.text)}</p>${link(r.plays.n)}</details>` : ''}${r.lattice ? `<details><summary>Lattice note</summary><p>${E(r.lattice.n.text)}</p>${link(r.lattice.n)}</details>` : ''}</td>
+    rows.map(r => `<tr><td><span class="co">${E(r.co)}</span>${r.plays ? `<details><summary>Play note</summary><p>${E(r.plays.n.text)}</p>${link(r.plays.n)}</details>` : ''}${r.lattice ? `<details><summary>Lattice note</summary><p>${E(r.lattice.n.text)}</p>${link(r.lattice.n)}</details>` : ''}${r.wb ? wbHtml(r.wb) : ''}${delUi(r.co)}</td>
       <td>${regionOf(r.co) ? '<span class="tag">' + E(regionOf(r.co)) + '</span>' : ''}</td>
       <td class="d">${r.plays ? E(fmt(r.plays.date)) : '—'}</td><td>${E(r.plays ? topPlay(r.plays.n.text) : '')}</td><td class="d">${r.lattice ? E(fmt(r.lattice.date)) : '—'}</td></tr>`).join('') + '</tbody></table></div>'
     : '<div class="empty">No Account Plays or Capability Lattice notes in YouSpot yet. Run account-play-researcher on a list of companies, or build a lattice for one, and they will show up here.</div>';
@@ -98,10 +159,20 @@ function draw() {
 }
 
 const pill = YS.pill(); let ok = 0;
+YS.mcp().then(m => { canDelete = !!m; draw(); });
+$('board').addEventListener('click', e => { const d = e.target.closest('button[data-csv]'); if (d) { csvDownload(+d.dataset.csv, d); return; }
+  const b = e.target.closest('button[data-act]'); if (!b || busy) return;
+  const co = b.dataset.co, act = b.dataset.act;
+  if (act === 'ask') { pending = co; delete errs[co]; draw(); }
+  else if (act === 'no') { pending = null; draw(); }
+  else if (act === 'yes') removeAccount(co);
+});
 const done = (k, at) => v => { got[k] = v; draw(); if (++ok >= 3) pill.ok(at); };
 YS.notes('Account Plays:', { full: 25, onState: s => pill.state(s), onData: (n, i) => done('plays', i.at)(n) });
 YS.notes('Capability Lattice:', { full: 25, onState: s => pill.state(s), onData: (n, i) => done('lattice', i.at)(n) });
 YS.notes('Territory Assignment', { full: 1, onState: s => pill.state(s), onData: (n, i) => done('terr', i.at)(n) });
+YS.store('capability-lattice', { want: k => k.startsWith('workbook/'), onState: s => pill.state(s),
+  onData: (recs, info) => { wbIds = {}; for (const o of (info && info.objs) || []) (wbIds[o.key] ||= []).push(o.id); const m = {}; for (const [k, v] of Object.entries(recs)) if (k.startsWith('workbook/') && v.data && v.data.company) m[k] = v.data; got.wb = m; draw(); } });
 YS.store('shared', { want: k => k === 'quisitive-plays', onState: s => pill.state(s),
   onData: (recs, info) => { if (ok >= 3) pill.ok(info.at); $('plays').innerHTML = recs['quisitive-plays'] ? YS.md(recs['quisitive-plays'].data) : '<p class="mute">No playbook in the store yet.</p>'; } });
 }</script>
