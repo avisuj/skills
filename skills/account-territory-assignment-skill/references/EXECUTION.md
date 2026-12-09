@@ -29,7 +29,7 @@ Use ordinary web search and page reading for public research where available. Re
 
 ## Writes and completion
 
-Analysis or a request to inspect does not by itself authorize creating, changing or publishing records. A request to save, log, update or publish authorizes the corresponding scoped write; follow any more specific confirmation requirement in the skill and host. If authorization is unclear, prepare the result and ask before writing. Read before writing, preserve privacy and lint brain notes as the storage and brain protocols require. Report whether writes were confirmed; do not claim a completed save without verification.
+Analysis or a request to inspect does not by itself authorize creating, changing or publishing records. A request to save, log, update or publish authorizes the corresponding scoped write; follow any more specific confirmation requirement in the skill and host. For capability-lattice, a request to create or run a lattice also authorizes publishing its validated structured store record unless the user restricts writes. If authorization is unclear, prepare the result and ask before writing. Read before writing, preserve privacy and lint brain notes as the storage and brain protocols require. Report whether writes were confirmed; do not claim a completed save without verification.
 
 ## Execution continuity and terminal gate
 
