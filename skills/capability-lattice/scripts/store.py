@@ -11,8 +11,11 @@ See references/STORAGE.md for the protocol. Commands:
 
   plan     <layout> <operation>                 which records an operation reads and writes
   assemble <layout> <bundle_dir> <work_dir>      rebuild data files from records you read
-  split    <layout> <work_dir> <out_dir> [--base <bundle_dir>] [--date YYYY-MM-DD] [--all]
-                                                 cut data files into records, write the changed ones
+  split    <layout> <work_dir> <out_dir> (--base <bundle_dir> | --new) [--date YYYY-MM-DD] [--all]
+                                                 cut data files into records, write the changed ones.
+                                                 --base is the bundle you read this run; --new means
+                                                 nothing exists yet (first write). One of the two is
+                                                 required so revisions can never silently restart at 1
   check    <layout> <bundle_dir>                 validate a bundle: parts complete, envelopes well formed
   ingest   <bundle_dir> <result_file> [...]      turn saved YouSpot query results into bundle files
 
@@ -50,7 +53,7 @@ def set_path(doc, path, val):
 
 # ---------------------------------------------------------------- layout -> records
 def load_layout(p):
-    L = json.load(open(p)); L.setdefault('operations', {}); return L
+    L = json.load(open(p, encoding='utf-8')); L.setdefault('operations', {}); return L
 
 def name_of(skill, key, part=1):
     return f"skill-store/{skill}/{key}" + ("" if part == 1 else f"~{part}")
@@ -67,9 +70,13 @@ def records_from_work(L, work):
             out[fspec['key']] = dict(file=f, fmt='text', data=open(fp, encoding='utf-8').read())
         elif fmt == 'csv':
             text = open(fp, encoding='utf-8', newline='').read()
-            rows = list(csv.reader(io.StringIO(text)))
+            rows = [r for r in csv.reader(io.StringIO(text)) if r]  # blank lines are not rows
+            if not rows: raise SystemExit(f"{f}: empty CSV; it needs a header row")
             header, body = rows[0], rows[1:]
+            if fspec['group'] not in header: raise SystemExit(f"{f}: group column {fspec['group']!r} not in header {header}")
             gi = header.index(fspec['group'])
+            for n, r in enumerate(body, 2):
+                if len(r) != len(header): raise SystemExit(f"{f}: line {n} has {len(r)} columns, header has {len(header)}")
             groups = {}
             for r in body: groups.setdefault(r[gi] or '_none', []).append(r)
             for g, rs in groups.items():
@@ -196,7 +203,10 @@ def assemble(L, bundle, work):
             built.append(f)
     print(jdump({"assembled": built, "records_read": sorted(live)}))
 
-def split(L, work, outdir, base=None, date=None, everything=False):
+def split(L, work, outdir, base=None, date=None, everything=False, new=False):
+    if not base and not new:
+        raise SystemExit('split needs --base <bundle_dir> (the records you read this run) or --new (first write, nothing read); without one, revisions would restart at 1')
+    if base and new: raise SystemExit('use --base or --new, not both')
     date = date or datetime.date.today().isoformat()
     B = read_bundle(base) if base else {}
     recs = records_from_work(L, work)
@@ -271,7 +281,8 @@ if __name__ == '__main__':
     elif cmd == 'split':
         opt = {'base': None, 'date': None}
         for i, x in enumerate(a):
-            if x == '--base': opt['base'] = a[i + 1]
-            if x == '--date': opt['date'] = a[i + 1]
-        split(L, a[2], a[3], opt['base'], opt['date'], '--all' in a)
+            if x in ('--base', '--date'):
+                if i + 1 >= len(a) or a[i + 1].startswith('--'): raise SystemExit(f'{x} needs a value')
+                opt[x[2:]] = a[i + 1]
+        split(L, a[2], a[3], opt['base'], opt['date'], '--all' in a, '--new' in a)
     else: raise SystemExit(__doc__)
