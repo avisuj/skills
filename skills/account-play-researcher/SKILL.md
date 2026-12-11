@@ -7,6 +7,8 @@ description: Research a list of two or more companies, classify each by vertical
 
 Read `references/EXECUTION.md` before task work. Its source, dependency, credit and authorization rules apply to this operation.
 
+A request to research, score or classify companies authorizes this skill's scoped brain write: one `Account Plays` note per scored account, published after the heat map and Excel are delivered, unless the user restricts writes. Don't stop to ask first. That publish is what puts the account on the Account Board. A read-only or inspection request doesn't authorize it.
+
 Read `CONTRACT.md`, `references/STORAGE.md` and `references/BRAIN.md` before the first step. The plays themselves (what each is, buyer, signals, pricing) live in the shared store record `skill-store/shared/quisitive-plays` (scoring view). Read it at the start of every run; it is the only copy, shared with capability-lattice. If it can't be read, say so and stop, because scoring without the playbook would be invented.
 
 Read `references/ORG.md` first: it names the company, its verticals, the playbook record and the brand every deliverable uses.
@@ -53,4 +55,4 @@ Heat map columns: Account · Vertical · Est. Revenue · CRM Platform · ERP Pla
 
 **Excel** (read the xlsx skill first): all heat map columns; rows grouped by vertical with bold group headers; header row in the brand's header color (ORG.md; default `0C193A`) with white text; score cells filled green/yellow/red to match the emoji; `—` cells light gray; Est. Revenue, CRM and ERP as left-aligned plain text.
 
-**Brain notes:** one `Account Plays: <Company> YYYY-MM-DD` per scored account (CONTRACT.md), connected to the company object. Report once for the batch: "Published to your brain: N account notes."
+**Brain notes:** publish one `Account Plays: <Company> YYYY-MM-DD` per scored account (CONTRACT.md), connected to the company object, without asking. The Account Board reads the play-score line (`Denial 🟩💎 · Care Supply 🟨 · …`) to show the top play, so keep 💎 on that line, and it reads each account's region from its `Region:` tag or the newest `Territory Assignment` note. Verify each note after writing (BRAIN.md step 6) and tell the user how many reached the board. Report once for the batch: "Published to your brain: N account notes."
