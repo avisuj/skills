@@ -33,12 +33,13 @@ th{font-size:13px;color:var(--mute);font-weight:600}td.d{white-space:nowrap;colo
 details>summary{cursor:pointer;color:var(--sig);font-size:14px;min-height:32px}details p{white-space:pre-wrap;font-size:14px;max-width:80ch}
 a{color:inherit}button,summary{font:inherit}summary:focus-visible,a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .empty{padding:36px;border:1px dashed var(--line);border-radius:8px;color:var(--mute)}
-.del{margin-top:8px}.dbtn{font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.dbtn:hover{border-color:#c0392b;color:#c0392b}.dbtn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}.dbtn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.derr{color:#c0392b;font-size:13px;margin-top:4px}
+.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.runbar select{font:inherit;font-size:14px;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}.del{margin-top:8px}.dbtn{font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.dbtn:hover{border-color:#c0392b;color:#c0392b}.dbtn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}.dbtn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.derr{color:#c0392b;font-size:13px;margin-top:4px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <section class="band">
   <h2 style="font-size:28px">Every account the skills have touched</h2>
   <p class="small mute" style="margin:6px 0 14px">Latest note per company from account-play-researcher, capability-lattice and territory-assignment.</p>
+  <div id="runbar" class="runbar" hidden><label for="runsel" class="small mute">Run</label> <select id="runsel"></select> <button type="button" class="dbtn" id="runcsv">Download run as CSV</button></div>
   <div id="board"></div>
 </section>
 
@@ -132,9 +133,44 @@ function topPlay(text) {
   if (seg) { const t = seg.replace(/[🟩🟨🟥💎]/gu, '').trim().split(/\.\s+/).pop(); return t.replace(/^[^A-Za-z]+/, '').trim(); }
   const m = /Top play[^:]*:?\s*([^.\n]+)/i.exec(text || ''); return m ? m[1].trim() : '';
 }
+
+/* A run = the Account Plays notes that share one run date. The CSV carries one row per account. */
+const PLAYMARK = /([^·\n]+?)\s*([🟩🟨🟥])(💎?)/gu, SCORE = { '🟩': 'Green', '🟨': 'Yellow', '🟥': 'Red' };
+function playsOf(text) {
+  const out = []; const line = String(text || '').split('\n').find(l => /[🟩🟨🟥]/u.test(l)) || '';
+  for (const m of line.matchAll(PLAYMARK)) out.push([m[1].trim(), SCORE[m[2]] + (m[3] ? ' (top)' : '')]);
+  return out;
+}
+const pick = (t, re) => { const m = re.exec(t || ''); return m ? m[1].trim() : ''; };
+function runRows(date) {
+  const notes = got.plays.map(n => ({ n, s: split(n, 'Account Plays:') })).filter(x => x.s && x.s.date === date).sort((a, b) => a.s.co.localeCompare(b.s.co));
+  const names = []; const parsed = notes.map(({ n, s }) => { const p = playsOf(n.text); p.forEach(([k]) => { if (!names.includes(k)) names.push(k); }); return { n, s, p }; });
+  const head = ['Account', 'Run date', 'Vertical', 'Region', 'Revenue', 'CRM', 'ERP', ...names, 'Top play', 'Sources', 'Note link'];
+  const rows = parsed.map(({ n, s, p }) => { const d = Object.fromEntries(p), t = n.text || '';
+    return [s.co, s.date, pick(t, /^(Healthcare|Manufacturing|Other)/), regionOf(s.co), pick(t, /Revenue:\s*(.*?)\.?\s+CRM:/s), pick(t, /CRM:\s*(.*?)\.?\s+ERP:/s), pick(t, /ERP:\s*([^\n]*?)\.?(?:\n|$)/), ...names.map(k => d[k] || ''), pick(t, /Top play:\s*([^,.\n]+)/) || topPlay(t), pick(t, /(\d+) sources/), /^https:\/\//.test(n.url || '') ? n.url : ''];
+  });
+  return [head, ...rows];
+}
+function drawRunbar() {
+  const counts = new Map(); got.plays.forEach(n => { const s = split(n, 'Account Plays:'); if (s) counts.set(s.date, (counts.get(s.date) || 0) + 1); });
+  const dates = [...counts.keys()].sort().reverse(), sel = $('runsel'), keep = sel.value;
+  $('runbar').hidden = !dates.length; if (!dates.length) return;
+  sel.innerHTML = dates.map(d => `<option value="${E(d)}">${E(fmt(d))} · ${counts.get(d)} account${counts.get(d) > 1 ? 's' : ''}</option>`).join('');
+  sel.value = dates.includes(keep) ? keep : dates[0];
+}
+async function runCsv(btn) {
+  const date = $('runsel').value; if (!date) return;
+  const dl = await claude.use('downloads'); if (!dl) return;
+  const cell = c => '"' + String(c ?? '').replace(/"/g, '""') + '"';
+  const text = '\ufeff' + runRows(date).map(r => r.map(cell).join(',')).join('\r\n');
+  const old = btn.textContent;
+  try { await dl.save({ filename: 'Account Map ' + date + '.csv', data: text }); btn.textContent = 'Saved'; }
+  catch (e) { btn.textContent = e && e.code === 'declined' ? old : 'Couldn’t save'; }
+  setTimeout(() => { btn.textContent = old; }, 2500);
+}
 function draw() {
   if (got.plays == null || got.lattice == null || got.terr == null || got.wb == null) return;
-  prune(); csvReg.length = 0;
+  prune(); csvReg.length = 0; drawRunbar();
   const cos = new Map();
   const add = (n, pre, kind) => { const s = split(n, pre); if (!s) return; const c = cos.get(s.co) || { co: s.co }; if (!c[kind] || c[kind].date < s.date) c[kind] = { ...s, n }; cos.set(s.co, c); };
   got.plays.forEach(n => add(n, 'Account Plays:', 'plays'));
@@ -160,6 +196,7 @@ function draw() {
 
 const pill = YS.pill(); let ok = 0;
 YS.mcp().then(m => { canDelete = !!m; draw(); });
+$('runcsv').addEventListener('click', e => runCsv(e.currentTarget));
 $('board').addEventListener('click', e => { const d = e.target.closest('button[data-csv]'); if (d) { csvDownload(+d.dataset.csv, d); return; }
   const b = e.target.closest('button[data-act]'); if (!b || busy) return;
   const co = b.dataset.co, act = b.dataset.act;
@@ -168,7 +205,7 @@ $('board').addEventListener('click', e => { const d = e.target.closest('button[d
   else if (act === 'yes') removeAccount(co);
 });
 const done = (k, at) => v => { got[k] = v; draw(); if (++ok >= 3) pill.ok(at); };
-YS.notes('Account Plays:', { full: 25, onState: s => pill.state(s), onData: (n, i) => done('plays', i.at)(n) });
+YS.notes('Account Plays:', { full: 60, onState: s => pill.state(s), onData: (n, i) => done('plays', i.at)(n) });
 YS.notes('Capability Lattice:', { full: 25, onState: s => pill.state(s), onData: (n, i) => done('lattice', i.at)(n) });
 YS.notes('Territory Assignment', { full: 1, onState: s => pill.state(s), onData: (n, i) => done('terr', i.at)(n) });
 YS.store('capability-lattice', { want: k => k.startsWith('workbook/'), onState: s => pill.state(s),
