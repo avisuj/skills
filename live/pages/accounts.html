@@ -33,13 +33,17 @@ th{font-size:13px;color:var(--mute);font-weight:600}td.d{white-space:nowrap;colo
 details>summary{cursor:pointer;color:var(--sig);font-size:14px;min-height:32px}details p{white-space:pre-wrap;font-size:14px;max-width:80ch}
 a{color:inherit}button,summary{font:inherit}summary:focus-visible,a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .empty{padding:36px;border:1px dashed var(--line);border-radius:8px;color:var(--mute)}
-.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.runbar select{font:inherit;font-size:14px;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}.del{margin-top:8px}.dbtn{font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.dbtn:hover{border-color:#c0392b;color:#c0392b}.dbtn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}.dbtn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.derr{color:#c0392b;font-size:13px;margin-top:4px}
+.heat td.g{background:#bfe8d1;color:#04140c}.heat td.y{background:#fbefb5;color:#2b2400}.heat td.r{background:#f6c9c4;color:#3a0b06}.heat td.n{color:var(--mute)}.heat td,.heat th{padding:8px 10px}.map{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 18px}.map h3{font-size:22px}.map .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.runbar select{font:inherit;font-size:14px;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}.del{margin-top:8px}.dbtn{font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.dbtn:hover{border-color:#c0392b;color:#c0392b}.dbtn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.dbtn:disabled{opacity:.6;cursor:default}.dbtn:focus-visible{outline:2px solid var(--sig);outline-offset:2px}.derr{color:#c0392b;font-size:13px;margin-top:4px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <section class="band">
-  <h2 style="font-size:28px">Every account the skills have touched</h2>
-  <p class="small mute" style="margin:6px 0 14px">Latest note per company from account-play-researcher, capability-lattice and territory-assignment.</p>
-  <div id="runbar" class="runbar" hidden><label for="runsel" class="small mute">Run</label> <select id="runsel"></select> <button type="button" class="dbtn" id="runcsv">Download run as CSV</button></div>
+  <h2 style="font-size:28px">Account maps</h2>
+  <p class="small mute" style="margin:6px 0 14px">One map per research run: every account in the run, scored against the FY27 plays, like a territory plan. Download a map as one CSV.</p>
+  <div id="maps"></div>
+</section>
+<section class="band" style="padding-top:0">
+  <h2 style="font-size:28px">Lattices and workbooks</h2>
+  <p class="small mute" style="margin:6px 0 14px">Single-company deep dives from capability-lattice.</p>
   <div id="board"></div>
 </section>
 
@@ -151,15 +155,18 @@ function runRows(date) {
   });
   return [head, ...rows];
 }
-function drawRunbar() {
-  const counts = new Map(); got.plays.forEach(n => { const s = split(n, 'Account Plays:'); if (s) counts.set(s.date, (counts.get(s.date) || 0) + 1); });
-  const dates = [...counts.keys()].sort().reverse(), sel = $('runsel'), keep = sel.value;
-  $('runbar').hidden = !dates.length; if (!dates.length) return;
-  sel.innerHTML = dates.map(d => `<option value="${E(d)}">${E(fmt(d))} · ${counts.get(d)} account${counts.get(d) > 1 ? 's' : ''}</option>`).join('');
-  sel.value = dates.includes(keep) ? keep : dates[0];
+function drawMaps() {
+  const dates = [...new Set(got.plays.map(n => (split(n, 'Account Plays:') || {}).date).filter(Boolean))].sort().reverse();
+  $('maps').innerHTML = dates.length ? dates.map((d, k) => {
+    const [head, ...rows] = runRows(d), pi = head.indexOf('ERP') + 1, pe = head.indexOf('Top play');
+    const cls = v => /^Green/.test(v) ? 'g' : /^Yellow/.test(v) ? 'y' : /^Red/.test(v) ? 'r' : 'n';
+    const cellp = v => v ? E(v.replace(' (top)', ' 💎')) : '—';
+    return `<div class="map"><div class="row"><div><h3>Account map · ${E(fmt(d))}</h3><span class="small mute">${rows.length} account${rows.length > 1 ? 's' : ''}</span></div><button type="button" class="dbtn" data-run="${E(d)}">Download CSV</button></div>
+      <details${k === 0 ? ' open' : ''}><summary>${k === 0 ? 'Hide' : 'Show'} the map</summary><div class="scroll"><table class="heat"><thead><tr><th>Account</th><th>Region</th><th>Revenue</th><th>ERP</th>${head.slice(pi, pe).map(h => `<th>${E(h)}</th>`).join('')}<th>Top play</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="co">${E(r[0])}</td><td>${E(r[3])}</td><td>${E(r[4])}</td><td>${E(r[6])}</td>${r.slice(pi, pe).map(v => `<td class="${cls(v)}">${cellp(v)}</td>`).join('')}<td>${E(r[pe])}</td></tr>`).join('') + '</tbody></table></div></details></div>';
+  }).join('') : '<div class="empty">No account maps yet. Run account-play-researcher on a list of companies and the map appears here.</div>';
 }
-async function runCsv(btn) {
-  const date = $('runsel').value; if (!date) return;
+async function runCsv(date, btn) {
   const dl = await claude.use('downloads'); if (!dl) return;
   const cell = c => '"' + String(c ?? '').replace(/"/g, '""') + '"';
   const text = '\ufeff' + runRows(date).map(r => r.map(cell).join(',')).join('\r\n');
@@ -170,21 +177,22 @@ async function runCsv(btn) {
 }
 function draw() {
   if (got.plays == null || got.lattice == null || got.terr == null || got.wb == null) return;
-  prune(); csvReg.length = 0; drawRunbar();
+  prune(); csvReg.length = 0; drawMaps();
   const cos = new Map();
   const add = (n, pre, kind) => { const s = split(n, pre); if (!s) return; const c = cos.get(s.co) || { co: s.co }; if (!c[kind] || c[kind].date < s.date) c[kind] = { ...s, n }; cos.set(s.co, c); };
   got.plays.forEach(n => add(n, 'Account Plays:', 'plays'));
   got.lattice.forEach(n => add(n, 'Capability Lattice:', 'lattice'));
   Object.values(got.wb).forEach(w => { const c = cos.get(w.company) || { co: w.company }; c.wb = w; cos.set(w.company, c); });
-  const rows = [...cos.values()].sort((a, b) => ((b.plays || b.lattice || b.wb).date).localeCompare((a.plays || a.lattice || a.wb).date));
-  $('nums').innerHTML = [[rows.length, 'accounts'], [got.plays.length, 'play scorings'], [new Set([...got.lattice.map(n => { const s = split(n, 'Capability Lattice:'); return s ? s.co + '|' + s.date : n.id; }), ...Object.values(got.wb).map(w => w.company + '|' + w.date)]).size, 'lattices']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
-  $('title').textContent = rows.length ? `${rows.length} account${rows.length > 1 ? 's' : ''} on the board` : 'The board is empty so far';
-  $('sub').textContent = rows.length ? 'Newest work first. Open a row to read the note.' : 'Scored accounts and lattices appear here as soon as the skills publish them.';
-  $('board').innerHTML = rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>Region</th><th>Plays scored</th><th>Top play</th><th>Lattice</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td><span class="co">${E(r.co)}</span>${r.plays ? `<details><summary>Play note</summary><p>${E(r.plays.n.text)}</p>${link(r.plays.n)}</details>` : ''}${r.lattice ? `<details><summary>Lattice note</summary><p>${E(r.lattice.n.text)}</p>${link(r.lattice.n)}</details>` : ''}${r.wb ? wbHtml(r.wb) : ''}${delUi(r.co)}</td>
+  const allRows = [...cos.values()]; const rows = allRows.filter(r => r.lattice || r.wb).sort((a, b) => ((b.lattice || b.wb).date).localeCompare((a.lattice || a.wb).date));
+  const nMaps = new Set(got.plays.map(n => (split(n, 'Account Plays:') || {}).date).filter(Boolean)).size;
+  $('nums').innerHTML = [[nMaps, 'account maps'], [allRows.length, 'accounts'], [rows.length, 'lattices']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  $('title').textContent = nMaps ? `${nMaps} account map${nMaps > 1 ? 's' : ''}` : 'No account maps yet';
+  $('sub').textContent = 'Newest first. Each map covers every account in one research run.';
+  $('board').innerHTML = rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>Region</th><th>Lattice</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="co">${E(r.co)}</span>${r.lattice ? `<details><summary>Lattice note</summary><p>${E(r.lattice.n.text)}</p>${link(r.lattice.n)}</details>` : ''}${r.wb ? wbHtml(r.wb) : ''}${delUi(r.co)}</td>
       <td>${regionOf(r.co) ? '<span class="tag">' + E(regionOf(r.co)) + '</span>' : ''}</td>
-      <td class="d">${r.plays ? E(fmt(r.plays.date)) : '—'}</td><td>${E(r.plays ? topPlay(r.plays.n.text) : '')}</td><td class="d">${r.lattice ? E(fmt(r.lattice.date)) : '—'}</td></tr>`).join('') + '</tbody></table></div>'
-    : '<div class="empty">No Account Plays or Capability Lattice notes in YouSpot yet. Run account-play-researcher on a list of companies, or build a lattice for one, and they will show up here.</div>';
+      <td class="d">${r.lattice ? E(fmt(r.lattice.date)) : r.wb ? E(fmt(r.wb.date)) : '—'}</td></tr>`).join('') + '</tbody></table></div>'
+    : '<div class="empty">No lattices yet. Build one for a single company and it shows up here.</div>';
   const t = got.terr[0];
   if (t) {
     const regs = (t.text || '').split('\n').map(l => /^\s*([A-Za-z ]+):\s*(\d+)\s*\(([\d.]+)%\)/.exec(l)).filter(Boolean);
@@ -196,7 +204,7 @@ function draw() {
 
 const pill = YS.pill(); let ok = 0;
 YS.mcp().then(m => { canDelete = !!m; draw(); });
-$('runcsv').addEventListener('click', e => runCsv(e.currentTarget));
+$('maps').addEventListener('click', e => { const b = e.target.closest('button[data-run]'); if (b) runCsv(b.dataset.run, b); });
 $('board').addEventListener('click', e => { const d = e.target.closest('button[data-csv]'); if (d) { csvDownload(+d.dataset.csv, d); return; }
   const b = e.target.closest('button[data-act]'); if (!b || busy) return;
   const co = b.dataset.co, act = b.dataset.act;
